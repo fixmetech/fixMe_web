@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { 
   Menu, 
@@ -15,6 +16,7 @@ const Header = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const navigate = useNavigate();
 
   const notifications = [
     { id: 1, message: 'New user registration', time: '5 min ago', type: 'info' },
@@ -114,13 +116,12 @@ const Header = ({ onMenuClick }) => {
                   <p className="text-xs text-gray-500">{user?.email}</p>
                 </div>
                 <div className="py-2">
-                  <button className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  <button 
+                    onClick={() => navigate('/admin/profile')}
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
                     <User className="h-4 w-4 mr-3" />
                     Profile
-                  </button>
-                  <button className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    <Settings className="h-4 w-4 mr-3" />
-                    Settings
                   </button>
                   <button className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                     <Shield className="h-4 w-4 mr-3" />
