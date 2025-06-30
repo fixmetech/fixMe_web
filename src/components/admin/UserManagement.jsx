@@ -15,6 +15,7 @@ import {
 const UserManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [filterRole, setFilterRole] = useState('all');
   const [selectedUsers, setSelectedUsers] = useState([]);
 
   const users = [
@@ -67,8 +68,11 @@ const UserManagement = () => {
   const filteredUsers = users.filter(user => {
     const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          user.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesFilter = filterStatus === 'all' || user.status.toLowerCase() === filterStatus;
-    return matchesSearch && matchesFilter;
+                    
+    const matchesStatus = filterStatus === 'all' || user.status.toLowerCase() === filterStatus;
+    const matchesRole = filterRole === 'all' || user.role.toLowerCase() === filterRole;
+                        
+    return matchesSearch && matchesStatus && matchesRole;
   });
 
   const handleSelectUser = (userId) => {
@@ -115,7 +119,7 @@ const UserManagement = () => {
         </div>
         <button className="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
           <Plus className="h-4 w-4 mr-2" />
-          Add User
+          Add Moderator
         </button>
       </div>
 
@@ -133,6 +137,17 @@ const UserManagement = () => {
                 className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent w-64"
               />
             </div>
+            <select
+              value={filterRole}
+              onChange={(e) => setFilterRole(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="all">All Roles</option>
+              <option value="customer">Customer</option>
+              <option value="moderator">Moderator</option>
+              <option value="technician">Technicians</option>
+              <option value="serviceCenter">Service Centers</option>
+            </select>
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
