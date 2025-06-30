@@ -8,6 +8,7 @@ import SystemAnalytics from '../components/admin/SystemAnalytics';
 import Reports from '../components/admin/Reports';
 import Settings from '../components/admin/Settings';
 import ActivityLogs from '../components/admin/ActivityLogs';
+import Profile from '../components/admin/Profile';
 
 const AdminDashboard = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -27,6 +28,7 @@ const AdminDashboard = () => {
             <Route path="/reports" element={<Reports />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/logs" element={<ActivityLogs />} />
+            <Route path="/profile" element={<Profile />} />
           </Routes>
         </main>
       </div>
