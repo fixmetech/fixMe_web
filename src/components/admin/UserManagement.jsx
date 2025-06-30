@@ -11,12 +11,27 @@ import {
   Mail,
   Phone
 } from 'lucide-react';
+import AddModeratorModal from './Addmodarator';
 
 const UserManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [filterRole, setFilterRole] = useState('all');
   const [selectedUsers, setSelectedUsers] = useState([]);
+
+  //handle the adding moderator form 
+  const [showModal, setShowModal] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    joinDate: ''
+  });
+
+  const handleAddModerator = () => {
+    console.log('Moderator added:', formData);
+    setFormData({name: '', email: '', phone: '',joinDate: ''});
+  };
 
   const users = [
     {
@@ -117,10 +132,22 @@ const UserManagement = () => {
           <h1 className="text-2xl font-bold text-gray-900">User Management</h1>
           <p className="text-gray-600 mt-1">Manage users, roles, and permissions</p>
         </div>
-        <button className="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+        <button 
+          onClick={() => setShowModal(true)}
+          className="mt-4 md:mt-0 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
+        >
           <Plus className="h-4 w-4 mr-2" />
           Add Moderator
         </button>
+
+        {/* Add moderator component */}
+        <AddModeratorModal
+          visible={showModal}
+          onClose={() => setShowModal(false)}
+          onSubmit={handleAddModerator}
+          formData={formData}
+          setFormData={setFormData}
+        />
       </div>
 
       {/* Filters and Search */}
