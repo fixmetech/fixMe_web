@@ -4,10 +4,12 @@ import { AuthProvider, useAuth } from './contexts/CommonAuth';
 
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
+import SignUp from './pages/SignUp';
 
 import AdminDashboard from './pages/AdminDashboard';
 import './index.css';
 import ServiceDashboard from './pages/ServiceDashboard';
+
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { isAuthenticated, user } = useAuth();
@@ -16,7 +18,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   // if (loading) return null;
 
   if(!isAuthenticated) {
-    return <Navigate to="/login"/>;
+    return <Navigate to="/home"/>;
   }
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
@@ -46,7 +48,6 @@ const PublicRoute = ({ children }) => {
     <Navigate to = "/service"/>
   );
 
-  return <Navigate to="/login" />;
 };
 
 function App() {
@@ -63,8 +64,16 @@ function App() {
                 </PublicRoute>
               } 
             />
+            <Route 
+              path="/signup" 
+              element={
+                <PublicRoute>
+                  <SignUp />
+                </PublicRoute>
+              } 
+            />
              <Route 
-              path="/home" 
+              path="/*" 
               element={
                 <PublicRoute>
                   <HomePage />
