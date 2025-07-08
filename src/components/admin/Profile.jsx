@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/CommonAuth';
 import { FiEdit } from 'react-icons/fi';
 import EditPersonalInfoModal from './EditPersonalInfoModal';
 import EditAddressModal from './EditAddressModal';
