@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from './contexts/CommonAuth';
 
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
+import SignUp from './pages/SignUp';
 
 import AdminDashboard from './pages/AdminDashboard';
 import './index.css';
@@ -47,7 +48,6 @@ const PublicRoute = ({ children }) => {
     <Navigate to = "/service"/>
   );
 
-  return <Navigate to="/login" />;
 };
 
 function App() {
@@ -61,6 +61,14 @@ function App() {
               element={
                 <PublicRoute>
                   <LoginPage />
+                </PublicRoute>
+              } 
+            />
+            <Route 
+              path="/signup" 
+              element={
+                <PublicRoute>
+                  <SignUp />
                 </PublicRoute>
               } 
             />
