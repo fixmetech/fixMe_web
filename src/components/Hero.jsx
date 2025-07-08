@@ -1,67 +1,56 @@
 import React from 'react';
-import { Clock, Calendar, Shield, Star } from 'lucide-react';
+import { Home, Car, ArrowRightCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Hero = () => {
   return (
-    <section className="bg-gradient-to-br from-blue-50 to-indigo-100 pt-16 pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-            Professional Repair Services
-            <span className="block text-blue-600">When You Need Them</span>
-          </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            From emergency roadside assistance to scheduled home repairs, our certified technicians 
-            are ready to help 24/7. Fast, reliable, and professional service you can trust.
+    <section className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white py-20 px-6">
+      <div className="max-w-6xl mx-auto text-center mb-12">
+        <h1 className="text-4xl md:text-5xl font-bold mb-4">
+          Welcome to <span className="text-yellow-400">FixMe</span>!
+        </h1>
+        <p className="text-lg md:text-xl text-blue-100">
+          Your Trusted Partner for Home and Vehicle Repair Services
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-10 max-w-6xl mx-auto">
+        {/* Home Service Center */}
+        <div className="bg-white text-gray-800 rounded-2xl shadow-lg p-8 hover:shadow-2xl transition-all">
+          <div className="flex items-center space-x-4 mb-4">
+            <div className="bg-blue-100 p-3 rounded-full">
+              <Home className="h-6 w-6 text-blue-600" />
+            </div>
+            <h3 className="text-2xl font-semibold">Home Service Center</h3>
+          </div>
+          <p className="text-gray-600 mb-6">
+            Register your home service business and reach thousands of customers looking for electricians, plumbers, and other household repair experts.
           </p>
+          <Link
+            to="/signup"
+            className="inline-flex items-center px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition"
+          >
+            Register Now <ArrowRightCircle className="ml-2 h-5 w-5" />
+          </Link>
+        </div>
 
-          {/* Main CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <button className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
-              <div className="flex items-center justify-center">
-                <Clock className="h-5 w-5 mr-2" />
-                Request Instant Help
-              </div>
-            </button>
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
-              <div className="flex items-center justify-center">
-                <Calendar className="h-5 w-5 mr-2" />
-                Schedule a Service
-              </div>
-            </button>
+        {/* Vehicle Service Center */}
+        <div className="bg-white text-gray-800 rounded-2xl shadow-lg p-8 hover:shadow-2xl transition-all">
+          <div className="flex items-center space-x-4 mb-4">
+            <div className="bg-yellow-100 p-3 rounded-full">
+              <Car className="h-6 w-6 text-yellow-600" />
+            </div>
+            <h3 className="text-2xl font-semibold">Vehicle Service Center</h3>
           </div>
-
-          {/* Trust Indicators */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Shield className="h-8 w-8 text-green-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">100K+</div>
-              <div className="text-gray-600">Repairs Completed</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Star className="h-8 w-8 text-yellow-500" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">4.9/5</div>
-              <div className="text-gray-600">Customer Rating</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Clock className="h-8 w-8 text-blue-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">{'< 30min'}</div>
-              <div className="text-gray-600">Response Time</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Shield className="h-8 w-8 text-purple-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">Licensed</div>
-              <div className="text-gray-600">& Insured</div>
-            </div>
-          </div>
+          <p className="text-gray-600 mb-6">
+            Own a garage or vehicle repair center? Sign up to list your services, from oil changes to diagnostics, and grow your local presence.
+          </p>
+          <Link
+            to="/signup"
+            className="inline-flex items-center px-5 py-2 bg-yellow-500 text-white font-medium rounded-lg hover:bg-yellow-600 transition"
+          >
+            Register Now <ArrowRightCircle className="ml-2 h-5 w-5" />
+          </Link>
         </div>
       </div>
     </section>

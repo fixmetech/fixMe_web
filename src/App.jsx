@@ -9,6 +9,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import './index.css';
 import ServiceDashboard from './pages/ServiceDashboard';
 
+
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { isAuthenticated, user } = useAuth();
   // return isAuthenticated ? children : <Navigate to="/login" />;
@@ -16,7 +17,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   // if (loading) return null;
 
   if(!isAuthenticated) {
-    return <Navigate to="/login"/>;
+    return <Navigate to="/home"/>;
   }
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
@@ -64,7 +65,7 @@ function App() {
               } 
             />
              <Route 
-              path="/home" 
+              path="/*" 
               element={
                 <PublicRoute>
                   <HomePage />
