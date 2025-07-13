@@ -97,10 +97,6 @@ const Calendar = () => {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Calendar</h1>
             <p className="text-gray-600">View and manage appointments in calendar format</p>
           </div>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
-            <Plus className="w-4 h-4" />
-            <span>New Appointment</span>
-          </button>
         </div>
       </div>
 

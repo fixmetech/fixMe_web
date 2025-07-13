@@ -42,13 +42,6 @@ const AppointmentList = () => {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Appointments</h1>
             <p className="text-gray-600">Manage and track all customer appointments</p>
           </div>
-          <button
-            onClick={() => openModal()}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Appointment</span>
-          </button>
         </div>
       </div>
 
