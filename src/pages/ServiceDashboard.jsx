@@ -8,8 +8,6 @@ import DashboardOverview from '../components/service/Dashboard/Dashboard';
 import Appointments from '../components/service/Appointments/AppointmentList';
 import CalendarPage from '../components/service/Calendar';
 import Services from '../components/service/Services/ServiceList';
-import Customers from '../components/service/Customers/Customers';
-import Analytics from '../components/service/Analyastic/Analystic';
 import BusinessProfile from '../components/service/Profile/Profile';
 import Settings from '../components/service/Settings/Settings';
 
@@ -29,8 +27,6 @@ const ServiceDashboard = () => {
             <Route path="/appointments" element={<Appointments />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/services" element={<Services />} />
-            <Route path="/customers" element={<Customers />} />
-            <Route path="/analytics" element={<Analytics />} />
             <Route path="/profile" element={<BusinessProfile />} />
             <Route path="/settings" element={<Settings />} />
           </Routes>
