@@ -5,16 +5,11 @@ import {
   Menu, 
   Bell, 
   Search, 
-  User, 
-  Settings, 
-  LogOut,
-  Shield,
   Clock
 } from 'lucide-react';
 
 const Header = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const navigate = useNavigate();
 
@@ -24,9 +19,6 @@ const Header = ({ onMenuClick }) => {
     { id: 3, message: 'High CPU usage detected', time: '2 hours ago', type: 'warning' }
   ];
 
-  const handleLogout = () => {
-    logout();
-  };
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-200">
@@ -95,7 +87,7 @@ const Header = ({ onMenuClick }) => {
           {/* Profile Menu */}
           <div className="relative">
             <button
-              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              onClick={() => navigate('/admin/profile')}
               className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100"
             >
               <img
@@ -108,36 +100,6 @@ const Header = ({ onMenuClick }) => {
                 <p className="text-xs text-gray-500">{user?.role}</p>
               </div>
             </button>
-
-            {showProfileMenu && (
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-                <div className="p-4 border-b border-gray-200">
-                  <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                  <p className="text-xs text-gray-500">{user?.email}</p>
-                </div>
-                <div className="py-2">
-                  <button 
-                    onClick={() => navigate('/admin/profile')}
-                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    <User className="h-4 w-4 mr-3" />
-                    Profile
-                  </button>
-                  <button className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    <Shield className="h-4 w-4 mr-3" />
-                    Security
-                  </button>
-                  <hr className="my-2" />
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                  >
-                    <LogOut className="h-4 w-4 mr-3" />
-                    Sign Out
-                  </button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </div>
