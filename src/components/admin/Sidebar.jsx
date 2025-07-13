@@ -1,5 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useAuth } from '../../contexts/CommonAuth';
+
 import { 
   LayoutDashboard, 
   Users, 
@@ -7,11 +9,19 @@ import {
   FileText, 
   Settings, 
   Activity,
+  LogOut,
   X,
   Shield
 } from 'lucide-react';
 
 const Sidebar = ({ isOpen, onClose }) => {
+
+  const { user, logout } = useAuth();
+  
+  const handleLogout = () => {
+    logout();
+  };
+
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/admin' },
     { icon: Users, label: 'User Management', path: '/admin/users' },
@@ -77,12 +87,14 @@ const Sidebar = ({ isOpen, onClose }) => {
 
         {/* Security Badge */}
         <div className="absolute bottom-4 left-4 right-4">
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <div className="flex items-center">
-              <Shield className="h-4 w-4 text-green-600 mr-2" />
-              <span className="text-xs text-green-800 font-medium">Secure Session</span>
-            </div>
-            <p className="text-xs text-green-600 mt-1">SSL Encrypted</p>
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+            <button
+              onClick={handleLogout}
+              className="flex items-center w-full px-4 py-2 text-sm text-red-600 hover:bg-red-50 ml-6"
+            >
+            <LogOut className="h-4 w-4 mr-3" />
+              Sign Out
+            </button>
           </div>
         </div>
       </div>
