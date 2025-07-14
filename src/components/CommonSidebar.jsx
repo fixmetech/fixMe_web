@@ -13,11 +13,15 @@ import {
   Clock,
   User,
   X,
-  Shield
+  Shield,
+  UserCheck,
+  AlertTriangle,
+  Award
 } from 'lucide-react';
 
 const CommonSidebar = ({ isOpen, onClose, role }) => {
   const isAdmin = role === 'admin';
+  const isModerator = role === 'moderator';
 
   const menuItems = isAdmin
     ? [
@@ -27,6 +31,15 @@ const CommonSidebar = ({ isOpen, onClose, role }) => {
         { icon: FileText, label: 'Reports', path: '/admin/reports' },
         { icon: Settings, label: 'Settings', path: '/admin/settings' },
         { icon: Activity, label: 'Activity Logs', path: '/admin/logs' }
+      ]
+    : isModerator
+    ? [
+        { icon: LayoutDashboard, label: 'Dashboard', path: '/moderator' },
+        { icon: UserCheck, label: 'Registrations', path: '/moderator/registrations' },
+        { icon: AlertTriangle, label: 'Complaints', path: '/moderator/complaints' },
+        { icon: Users, label: 'Technicians', path: '/moderator/technicians' },
+        { icon: FileText, label: 'Reports', path: '/moderator/reports' },
+        { icon: Settings, label: 'Settings', path: '/moderator/settings' }
       ]
     : [
         { icon: LayoutDashboard, label: 'Dashboard', path: '/service' },
@@ -61,7 +74,7 @@ const CommonSidebar = ({ isOpen, onClose, role }) => {
               <Shield className="h-6 w-6" />
             </div>
             <span className="font-bold text-xl text-gray-800 capitalize">
-              {isAdmin ? 'Admin' : 'Service'}
+              {isAdmin ? 'Admin' : isModerator ? 'Moderator' : 'Service'}
             </span>
           </div>
           <button
@@ -78,7 +91,7 @@ const CommonSidebar = ({ isOpen, onClose, role }) => {
               <NavLink
                 key={item.path}
                 to={item.path}
-                end={item.path === (isAdmin ? '/admin' : '/service')}
+                end={item.path === (isAdmin ? '/admin' : isModerator ? '/moderator' : '/service')}
                 className={({ isActive }) => `
                   flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors
                   ${isActive 
