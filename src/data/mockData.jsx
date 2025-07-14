@@ -8,6 +8,11 @@ export const mockUser = [
     role: 'admin',
   },
   {
+    email: 'moderator@fixme.com',
+    password: 'mod123',
+    role: 'moderator',
+  },
+  {
     email: 'service@fixme.com',
     password: 'anything',
     role: 'service',

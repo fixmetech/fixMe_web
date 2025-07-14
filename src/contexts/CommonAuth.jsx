@@ -39,6 +39,19 @@ export const AuthProvider = ({ children }) => {
         setUser(JSON.parse(storedUser));
         setIsAuthenticated(true);
       }
+    } else if (role === 'moderator') {
+      const token = localStorage.getItem('moderatorToken');
+      const moderatorUser = localStorage.getItem('moderatorUser');
+      if (token && moderatorUser) {
+        try {
+          const parsedUser = JSON.parse(moderatorUser);
+          setUser(parsedUser);
+          setIsAuthenticated(true);
+        } catch {
+          localStorage.removeItem('moderatorToken');
+          localStorage.removeItem('moderatorUser');
+        }
+      }
     }
 
     setLoading(false);
@@ -77,6 +90,25 @@ export const AuthProvider = ({ children }) => {
         setUser(userData);
         setIsAuthenticated(true);
         logActivity('login', 'Admin logged in');
+      } else if (role === 'moderator') {
+        const userData = {
+          id: 2,
+          email,
+          name: 'Sarah Wilson',
+          role: 'moderator',
+          avatar: 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop'
+        };
+
+        const token = 'mock-jwt-token-mod-' + Date.now();
+
+        localStorage.setItem('moderatorToken', token);
+        localStorage.setItem('moderatorUser', JSON.stringify(userData));
+        localStorage.setItem('role', 'moderator');
+        if (rememberMe) localStorage.setItem('rememberMe', 'true');
+
+        setUser(userData);
+        setIsAuthenticated(true);
+        logActivity('login', 'Moderator logged in');
       } else if (role === 'service') {
         localStorage.setItem('user', JSON.stringify(matchedUser));
         localStorage.setItem('role', 'service');
@@ -98,6 +130,11 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('adminUser');
       localStorage.removeItem('rememberMe');
       logActivity('logout', 'Admin logged out');
+    } else if (role === 'moderator') {
+      localStorage.removeItem('moderatorToken');
+      localStorage.removeItem('moderatorUser');
+      localStorage.removeItem('rememberMe');
+      logActivity('logout', 'Moderator logged out');
     } else if (role === 'service') {
       localStorage.removeItem('user');
     }
