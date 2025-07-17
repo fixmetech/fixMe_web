@@ -9,6 +9,7 @@ import SignUp from './pages/SignUp';
 import AdminDashboard from './pages/AdminDashboard';
 import './index.css';
 import ServiceDashboard from './pages/ServiceDashboard';
+import ModeratorDashboard from './pages/ModeratorDashboard';
 
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -23,11 +24,13 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 
   if (allowedRoles && !allowedRoles.includes(user?.role)) {
     // Redirect to appropriate dashboard if role doesn't match
-    return user.role === 'admin' ? (
+    if (user.role === 'admin') {
       <Navigate to="/admin" />
-    ) : (
+    } else if (user.role === 'moderator') {
+      return <Navigate to="/moderator" />;
+    } else {
       <Navigate to="/service" />
-    );
+    }
   }
 
   return children;
@@ -42,11 +45,13 @@ const PublicRoute = ({ children }) => {
     return children; // Show login
   }
 
-  return user.role === 'admin' ? (
+  if (user.role === 'admin') {
     <Navigate to = "/admin"/>
-  ) : (
+  } else if (user.role === 'moderator') {
+    return <Navigate to="/moderator" />;
+  } else {
     <Navigate to = "/service"/>
-  );
+  }
 
 };
 
@@ -89,6 +94,14 @@ function App() {
               } 
             />
             <Route 
+              path="/moderator/*" 
+              element={
+                <ProtectedRoute>
+                  <ModeratorDashboard />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
               path="/service/*" 
               element={
                 <ProtectedRoute>
@@ -98,6 +111,7 @@ function App() {
             />
             <Route path="/" element={<Navigate to="/admin" />} />
             <Route path="/" element={<Navigate to="/service" />} />
+            <Route path="/" element={<Navigate to="/moderator" />} />
           </Routes>
         </div>
       </Router>
