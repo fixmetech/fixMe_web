@@ -9,29 +9,10 @@ import SignUp from './pages/SignUp';
 import AdminDashboard from './pages/AdminDashboard';
 import './index.css';
 import ServiceDashboard from './pages/ServiceDashboard';
+import ProtectedRoute from './routes/ProtectedRoute';
 
 
-const ProtectedRoute = ({ children, allowedRoles }) => {
-  const { isAuthenticated, user } = useAuth();
-  // return isAuthenticated ? children : <Navigate to="/login" />;
 
-  // if (loading) return null;
-
-  if(!isAuthenticated) {
-    return <Navigate to="/home"/>;
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    // Redirect to appropriate dashboard if role doesn't match
-    return user.role === 'admin' ? (
-      <Navigate to="/admin" />
-    ) : (
-      <Navigate to="/service" />
-    );
-  }
-
-  return children;
-};
 
 const PublicRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuth();
