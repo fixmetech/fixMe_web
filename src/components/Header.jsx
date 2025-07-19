@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { NavLink, Link } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import LogoutButton from './auth/LogoutButton';
 
 const Header = () => {
+  const { isAuthenticated, user } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const linkClasses = ({ isActive }) =>
@@ -31,11 +34,22 @@ const Header = () => {
 
           {/* Right Side Buttons */}
           <div className="hidden md:flex items-center space-x-2">
-            <Link to="/login">
-              <button className="bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded-lg font-medium transition">
-                Login
-              </button>
-            </Link>
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-4">
+                <span className="text-sm text-gray-700">
+                  Welcome, {user?.displayName || user?.email?.split('@')[0] || 'User'}
+                </span>
+                <LogoutButton variant="button" />
+              </div>
+            ) : (
+              <div className="flex items-center space-x-2">
+                <Link to="/login">
+                  <button className="bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded-lg font-medium transition">
+                    Login
+                  </button>
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -54,7 +68,19 @@ const Header = () => {
               <NavLink to="/home" className={linkClasses}>Home</NavLink>
               <NavLink to="/about" className={linkClasses}>About Us</NavLink>
               <NavLink to="/contact" className={linkClasses}>Contact Us</NavLink>
-              <Link to="/login" className="text-blue-700 hover:underline font-medium">Login</Link>
+              {isAuthenticated ? (
+                <div className="pt-2 border-t border-gray-200">
+                  <span className="text-sm text-gray-700 block mb-2">
+                    {user?.displayName || user?.email?.split('@')[0] || 'User'}
+                  </span>
+                  <LogoutButton variant="menu-item" className="w-full justify-start" />
+                </div>
+              ) : (
+                <div className="pt-2 border-t border-gray-200 space-y-2">
+                  <Link to="/login" className="text-blue-700 hover:underline font-medium block">Login</Link>
+                  <Link to="/register" className="text-blue-700 hover:underline font-medium block">Sign Up</Link>
+                </div>
+              )}
             </div>
           </div>
         )}

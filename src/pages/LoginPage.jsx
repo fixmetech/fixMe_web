@@ -1,6 +1,6 @@
 // pages/LoginPage.js
 import React, { useState } from 'react';
-import { useAuth } from '../contexts/CommonAuth';
+import { useAuth } from '../hooks/useAuth';
 import { Eye, EyeOff, Lock, Mail, Shield, AlertCircle } from 'lucide-react';
 
 const LoginPage = () => {
@@ -118,18 +118,6 @@ const LoginPage = () => {
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          <div className="mt-8 p-4 bg-gray-50 rounded-lg">
-            <p className="text-sm text-gray-600 text-center mb-2">Demo Credentials:</p>
-            <p className="text-sm text-gray-800 text-center">
-              <strong>Admin</strong><br />
-              Email: admin@fixme.com<br />
-              Password: admin123<br /><br />
-              <strong>Service</strong><br />
-              Email: service@fixme.com<br />
-              Password: anything
-            </p>
-          </div>
         </div>
       </div>
     </div>

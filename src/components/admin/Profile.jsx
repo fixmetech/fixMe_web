@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../contexts/CommonAuth';
 import { FiEdit } from 'react-icons/fi';
 import EditPersonalInfoModal from './EditPersonalInfoModal';
 import EditAddressModal from './EditAddressModal';
+import useAuth from '../../hooks/useAuth';
 
 const Profile = () => {
   const { user } = useAuth();

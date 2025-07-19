@@ -1,121 +1,94 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './contexts/CommonAuth';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import LoginPage from "./pages/LoginPage";
+import HomePage from "./pages/HomePage";
+import RegistrationWizard from "./components/registration/RegistrationWizard";
 
-import LoginPage from './pages/LoginPage';
-import HomePage from './pages/HomePage';
-import SignUp from './pages/SignUp';
-
-import AdminDashboard from './pages/AdminDashboard';
-import './index.css';
-import ServiceDashboard from './pages/ServiceDashboard';
+import AdminDashboard from "./pages/AdminDashboard";
+import "./index.css";
+import ServiceDashboard from "./pages/ServiceDashboard";
+import AuthGuard from "./components/auth/AuthGuard";
 import ModeratorDashboard from './pages/ModeratorDashboard';
 
 
-const ProtectedRoute = ({ children, allowedRoles }) => {
-  const { isAuthenticated, user } = useAuth();
-  // return isAuthenticated ? children : <Navigate to="/login" />;
-
-  // if (loading) return null;
-
-  if(!isAuthenticated) {
-    return <Navigate to="/home"/>;
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user?.role)) {
-    // Redirect to appropriate dashboard if role doesn't match
-    if (user.role === 'admin') {
-      <Navigate to="/admin" />
-    } else if (user.role === 'moderator') {
-      return <Navigate to="/moderator" />;
-    } else {
-      <Navigate to="/service" />
-    }
-  }
-
-  return children;
-};
-
-const PublicRoute = ({ children }) => {
-  const { isAuthenticated, user } = useAuth();
-  // return !isAuthenticated ? children : <Navigate to="/admin" />;
-
-  
-  if (!isAuthenticated || !user) {
-    return children; // Show login
-  }
-
-  if (user.role === 'admin') {
-    <Navigate to = "/admin"/>
-  } else if (user.role === 'moderator') {
-    return <Navigate to="/moderator" />;
-  } else {
-    <Navigate to = "/service"/>
-  }
-
-};
-
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <div className="min-h-screen bg-gray-50">
-          <Routes>
-            <Route 
-              path="/login" 
-              element={
-                <PublicRoute>
-                  <LoginPage />
-                </PublicRoute>
-              } 
-            />
-            <Route 
-              path="/signup" 
-              element={
-                <PublicRoute>
-                  <SignUp />
-                </PublicRoute>
-              } 
-            />
-             <Route 
-              path="/*" 
-              element={
-                <PublicRoute>
-                  <HomePage />
-                </PublicRoute>
-              } 
-            />
-            <Route 
-              path="/admin/*" 
-              element={
-                <ProtectedRoute>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/moderator/*" 
-              element={
-                <ProtectedRoute>
-                  <ModeratorDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/service/*" 
-              element={
-                <ProtectedRoute>
-                  <ServiceDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            <Route path="/" element={<Navigate to="/admin" />} />
-            <Route path="/" element={<Navigate to="/service" />} />
-            <Route path="/" element={<Navigate to="/moderator" />} />
-          </Routes>
-        </div>
-      </Router>
-    </AuthProvider>
+    <Router>
+      <div className="min-h-screen bg-gray-50">
+        <Routes>
+          {/* Public routes with auth guard to redirect if already logged in */}
+          <Route
+            path="/login"
+            element={
+              <AuthGuard requireAuth={false}>
+                <LoginPage />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <AuthGuard requireAuth={false}>
+                <RegistrationWizard />
+              </AuthGuard>
+            }
+          />
+
+          {/* Protected admin routes */}
+          <Route
+            path="/admin/*"
+            element={
+              <AuthGuard requireAuth={true} allowedRoles={["admin"]}>
+                <AdminDashboard />
+              </AuthGuard>
+            }
+          />
+
+
+          {/* Protected service routes */}
+          <Route
+            path="/service/*"
+            element={
+              <AuthGuard
+                requireAuth={true}
+                allowedRoles={["service", "serviceCenter"]}
+              >
+                <ServiceDashboard />
+              </AuthGuard>
+            }
+          />
+
+          {/* Protected moderator routes */}
+          <Route
+            path="/moderator/*"
+            element={
+              <AuthGuard
+                requireAuth={true}
+                allowedRoles={["moderator"]}
+              >
+                <ModeratorDashboard />
+              </AuthGuard>
+            }
+          />
+
+          {/* Public routes with navigation */}
+          <Route path="/" element={<Navigate to="/home" />} />
+          <Route
+            path="/*"
+            element={
+              <div>
+                <HomePage />
+              </div>
+            }
+          />
+        </Routes>
+      </div>
+    </Router>
+
   );
 }
 
