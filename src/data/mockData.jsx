@@ -1,20 +1,4 @@
 import React from 'react';
-
-// Mock user object
-export const mockUser = [
-  {
-    email: 'admin@fixme.com',
-    password: 'admin123',
-    role: 'admin',
-  },
-  {
-    email: 'service@fixme.com',
-    password: 'anything',
-    role: 'service',
-  }
-];
-
-
 // Mock service center object
 export const mockServiceCenter = {
   id: '1',

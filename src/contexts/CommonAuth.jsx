@@ -1,6 +1,5 @@
 // contexts/CommonAuth.js
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { mockUser } from '../data/mockData'; // mock user data
 
 const AuthContext = createContext(null);
 

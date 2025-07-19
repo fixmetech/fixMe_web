@@ -27,7 +27,7 @@ const Hero = () => {
             Register your home service business and reach thousands of customers looking for electricians, plumbers, and other household repair experts.
           </p>
           <Link
-            to="/signup"
+            to="/register"
             className="inline-flex items-center px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition"
           >
             Register Now <ArrowRightCircle className="ml-2 h-5 w-5" />
@@ -46,7 +46,7 @@ const Hero = () => {
             Own a garage or vehicle repair center? Sign up to list your services, from oil changes to diagnostics, and grow your local presence.
           </p>
           <Link
-            to="/signup"
+            to="/register"
             className="inline-flex items-center px-5 py-2 bg-yellow-500 text-white font-medium rounded-lg hover:bg-yellow-600 transition"
           >
             Register Now <ArrowRightCircle className="ml-2 h-5 w-5" />

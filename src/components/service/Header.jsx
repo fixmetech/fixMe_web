@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/CommonAuth';
 import { 
@@ -17,6 +17,10 @@ const Header = ({ onMenuClick }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    console.log('user in header:', user);
+  }, [user]);
 
   const notifications = [
     { id: 1, message: 'New user registration', time: '5 min ago', type: 'info' },

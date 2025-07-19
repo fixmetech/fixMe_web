@@ -1,6 +1,6 @@
 // pages/LoginPage.js
 import React, { useState } from 'react';
-import { useAuth } from '../contexts/CommonAuth';
+import { useAuth } from '../hooks/useAuth';
 import { Eye, EyeOff, Lock, Mail, Shield, AlertCircle } from 'lucide-react';
 
 const LoginPage = () => {

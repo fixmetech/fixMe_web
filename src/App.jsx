@@ -1,88 +1,53 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './contexts/CommonAuth';
+import React from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { useSelector } from "react-redux";
 
-import LoginPage from './pages/LoginPage';
-import HomePage from './pages/HomePage';
-import SignUp from './pages/SignUp';
+import LoginPage from "./pages/LoginPage";
+import HomePage from "./pages/HomePage";
+import SignUp from "./pages/SignUp";
+import ServiceCenterSignUp from "./pages/ServiceCenterSignUp";
+import RegistrationWizard from "./components/registration/RegistrationWizard";
 
-import AdminDashboard from './pages/AdminDashboard';
-import './index.css';
-import ServiceDashboard from './pages/ServiceDashboard';
-import ProtectedRoute from './routes/ProtectedRoute';
-
-
-
-
-const PublicRoute = ({ children }) => {
-  const { isAuthenticated, user } = useAuth();
-  // return !isAuthenticated ? children : <Navigate to="/admin" />;
-
-  
-  if (!isAuthenticated || !user) {
-    return children; // Show login
-  }
-
-  return user.role === 'admin' ? (
-    <Navigate to = "/admin"/>
-  ) : (
-    <Navigate to = "/service"/>
-  );
-
-};
+import AdminDashboard from "./pages/AdminDashboard";
+import "./index.css";
+import ServiceDashboard from "./pages/ServiceDashboard";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <div className="min-h-screen bg-gray-50">
-          <Routes>
-            <Route 
-              path="/login" 
-              element={
-                <PublicRoute>
-                  <LoginPage />
-                </PublicRoute>
-              } 
-            />
-            <Route 
-              path="/signup" 
-              element={
-                <PublicRoute>
-                  <SignUp />
-                </PublicRoute>
-              } 
-            />
-             <Route 
-              path="/*" 
-              element={
-                <PublicRoute>
-                  <HomePage />
-                </PublicRoute>
-              } 
-            />
-            <Route 
-              path="/admin/*" 
-              element={
-                <ProtectedRoute>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            <Route 
-              path="/service/*" 
-              element={
-                <ProtectedRoute>
-                  <ServiceDashboard />
-                </ProtectedRoute>
-              } 
-            />
-            <Route path="/" element={<Navigate to="/admin" />} />
-            <Route path="/" element={<Navigate to="/service" />} />
-          </Routes>
-        </div>
-      </Router>
-    </AuthProvider>
+    <Router>
+      <div className="min-h-screen bg-gray-50">
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/service-center-signup" element={<ServiceCenterSignUp />} />
+          <Route path="/register" element={<RegistrationWizard />} />
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedRoute requireAuth={true}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/service/*"
+            element={
+              <ProtectedRoute requireAuth={true}>
+                <ServiceDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/" element={<Navigate to="/home" />} />
+          <Route path="/*" element={<HomePage />} />
+        </Routes>
+      </div>
+    </Router>
   );
 }
 
