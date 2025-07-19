@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 const Hero = () => {
   return (
-    <section className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white py-20 px-6">
+    <section className="min-h-screen bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white py-20 px-6">
       <div className="max-w-6xl mx-auto text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-bold mb-4">
           Welcome to <span className="text-yellow-400">FixMe</span>!

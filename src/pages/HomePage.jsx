@@ -6,7 +6,8 @@ import Footer from '../components/Footer';
 import Hero from '../components/Hero';
 import AboutPage from '../components/AboutUs';
 import ContactPage from '../components/ContactUs';
-import Scrolling from '../components/ScrollingTab';
+import NotFoundPage from './NotFountPage';
+import UnauthorizedPage from './UnauthorizedPage';
 
 const HomePage = () => {
   return (
@@ -18,9 +19,10 @@ const HomePage = () => {
           <Route path="/home" element={<Hero />} />
           <Route path="/about" element={<AboutPage/>} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/unauthorized" element={<UnauthorizedPage />} />
+          <Route path="/*" element={<NotFoundPage />} />
         </Routes>
       </main>
-      <Scrolling/>
       <Footer />
     </>
   );

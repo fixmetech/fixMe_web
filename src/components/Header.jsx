@@ -48,11 +48,6 @@ const Header = () => {
                     Login
                   </button>
                 </Link>
-                <Link to="/register">
-                  <button className="border border-blue-600 text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg font-medium transition">
-                    Sign Up
-                  </button>
-                </Link>
               </div>
             )}
           </div>

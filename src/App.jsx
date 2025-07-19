@@ -29,7 +29,7 @@ function App() {
             }
           />
           <Route
-            path="/service-center-registration"
+            path="/register"
             element={
               <AuthGuard requireAuth={false}>
                 <RegistrationWizard />

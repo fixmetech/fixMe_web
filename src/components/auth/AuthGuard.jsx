@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import LoadingSpinner from '../ui/LoadingSpinner';
+import { use } from 'react';
 
 /**
  * AuthGuard component that protects routes and handles authentication state
@@ -45,7 +46,9 @@ const AuthGuard = ({
     // If authentication is not required but user is authenticated
     // (e.g., login page when already logged in)
     if (!requireAuth && isAuthenticated) {
-      const from = location.state?.from?.pathname || '/dashboard';
+      const userRole = user?.role || 'user';
+      const redirectTo = userRole === 'admin' ? '/admin' : userRole === 'service' ? '/service' : '/home';
+      const from = location.state?.from?.pathname || redirectTo;
       navigate(from, { replace: true });
       return;
     }
