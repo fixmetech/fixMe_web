@@ -12,6 +12,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import "./index.css";
 import ServiceDashboard from "./pages/ServiceDashboard";
 import AuthGuard from "./components/auth/AuthGuard";
+import ModeratorDashboard from './pages/ModeratorDashboard';
 
 
 function App() {
@@ -47,6 +48,7 @@ function App() {
             }
           />
 
+
           {/* Protected service routes */}
           <Route
             path="/service/*"
@@ -56,6 +58,19 @@ function App() {
                 allowedRoles={["service", "serviceCenter"]}
               >
                 <ServiceDashboard />
+              </AuthGuard>
+            }
+          />
+
+          {/* Protected moderator routes */}
+          <Route
+            path="/moderator/*"
+            element={
+              <AuthGuard
+                requireAuth={true}
+                allowedRoles={["moderator"]}
+              >
+                <ModeratorDashboard />
               </AuthGuard>
             }
           />
@@ -73,6 +88,7 @@ function App() {
         </Routes>
       </div>
     </Router>
+
   );
 }
 
