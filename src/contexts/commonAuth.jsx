@@ -172,6 +172,7 @@ export const AuthProvider = ({ children }) => {
         logActivity
       }}
     >
+        
       {children}
     </AuthContext.Provider>
   );
