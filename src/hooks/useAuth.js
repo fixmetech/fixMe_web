@@ -1,6 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { useEffect } from 'react';
-import { auth } from '../config/firebase';
+import { useEffect, useState } from 'react';
+import { auth, db } from '../config/firebase';
 import { 
   loginUser, 
   logoutUser, 
@@ -12,6 +12,7 @@ import {
   clearPasswordResetStatus 
 } from '../store/slices/authSlice';
 import { onAuthStateChanged } from '@firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 export const useAuth = () => {
   const dispatch = useDispatch();
@@ -24,26 +25,51 @@ export const useAuth = () => {
     passwordResetStatus 
   } = useSelector((state) => state.auth);
 
-  // Listen for authentication state changes
+  const [fullUser, setFullUser] = useState(null);
+  const [userInfoLoading, setUserInfoLoading] = useState(true);
+
+  // Listen for auth state changes
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
-        const userData = {
+        const baseUser = {
           uid: firebaseUser.uid,
           email: firebaseUser.email,
           displayName: firebaseUser.displayName,
           photoURL: firebaseUser.photoURL,
           emailVerified: firebaseUser.emailVerified,
         };
-        dispatch(setUser(userData));
+
+        dispatch(setUser(baseUser));
+
+        // Get extra user data (e.g. role) from Firestore
+        try {
+          const docRef = doc(db, 'users', firebaseUser.uid);
+          const docSnap = await getDoc(docRef);
+
+          if (docSnap.exists()) {
+            const firestoreData = docSnap.data();
+            setFullUser({ ...baseUser, ...firestoreData });
+          } else {
+            setFullUser(baseUser); // fallback if no extra data
+          }
+        } catch (error) {
+          console.error('Error fetching user data from Firestore:', error);
+          setFullUser(baseUser); // fallback
+        } finally {
+          setUserInfoLoading(false);
+        }
       } else {
         dispatch(clearAuth());
+        setFullUser(null);
+        setUserInfoLoading(false);
       }
     });
 
     return () => unsubscribe();
   }, [dispatch]);
 
+  // Auth actions
   const login = async (credentials) => {
     try {
       const result = await dispatch(loginUser(credentials));
@@ -89,9 +115,9 @@ export const useAuth = () => {
   };
 
   return {
-    user,
+    user: fullUser,
     isAuthenticated,
-    loading,
+    loading: loading || userInfoLoading,
     error,
     rememberMe,
     passwordResetStatus,

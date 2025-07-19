@@ -1,140 +1,44 @@
 // contexts/CommonAuth.js
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { onAuthStateChanged, signOut } from '@firebase/auth';
+import { doc, getDoc } from '@firebase/firestore';
+import { auth, db } from '../config/firebase';
 
 const AuthContext = createContext(null);
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
+export const useAuth = () => useContext(AuthContext);
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [userData, setUserData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const role = localStorage.getItem('role');
-
-    if (role === 'admin') {
-      const token = localStorage.getItem('adminToken');
-      const adminUser = localStorage.getItem('adminUser');
-      if (token && adminUser) {
-        try {
-          const parsedUser = JSON.parse(adminUser);
-          setUser(parsedUser);
-          setIsAuthenticated(true);
-        } catch {
-          localStorage.removeItem('adminToken');
-          localStorage.removeItem('adminUser');
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      setCurrentUser(user);
+      if (user) {
+        // fetch additional user data from Firestore
+        const docRef = doc(db, 'users', user.uid);
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          setUserData(docSnap.data());
+        } else {
+          setUserData(null);
         }
+      } else {
+        setUserData(null);
       }
-    } else if (role === 'service') {
-      const storedUser = localStorage.getItem('user');
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-        setIsAuthenticated(true);
-      }
-    }
+      setLoading(false);
+    });
 
-    setLoading(false);
+    return () => unsubscribe();
   }, []);
 
-  const login = async ({ email, password, rememberMe }) => {
-    const matchedUser = mockUser.find(
-      (user) => user.email === email && user.password === password
-    );
-
-    if (!matchedUser) {
-      return { success: false, error: 'Invalid credentials' };
-    }
-
-    const role = matchedUser.role;
-
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      if (role === 'admin') {
-        const userData = {
-          id: 1,
-          email,
-          name: 'Admin User',
-          role: 'admin',
-          avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop'
-        };
-
-        const token = 'mock-jwt-token-' + Date.now();
-
-        localStorage.setItem('adminToken', token);
-        localStorage.setItem('adminUser', JSON.stringify(userData));
-        localStorage.setItem('role', 'admin');
-        if (rememberMe) localStorage.setItem('rememberMe', 'true');
-
-        setUser(userData);
-        setIsAuthenticated(true);
-        logActivity('login', 'Admin logged in');
-      } else if (role === 'service') {
-        localStorage.setItem('user', JSON.stringify(matchedUser));
-        localStorage.setItem('role', 'service');
-        setUser(matchedUser);
-        setIsAuthenticated(true);
-      }
-
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
-    }
-  };
-
-  const logout = () => {
-    const role = localStorage.getItem('role');
-
-    if (role === 'admin') {
-      localStorage.removeItem('adminToken');
-      localStorage.removeItem('adminUser');
-      localStorage.removeItem('rememberMe');
-      logActivity('logout', 'Admin logged out');
-    } else if (role === 'service') {
-      localStorage.removeItem('user');
-    }
-
-    localStorage.removeItem('role');
-    setUser(null);
-    setIsAuthenticated(false);
-  };
-
-  const logActivity = (action, description) => {
-    const activities = JSON.parse(localStorage.getItem('adminActivities') || '[]');
-    const newActivity = {
-      id: Date.now(),
-      timestamp: new Date().toISOString(),
-      user: user?.email || 'Unknown',
-      action,
-      description,
-      ipAddress: '192.168.1.1',
-      status: 'success'
-    };
-
-    activities.unshift(newActivity);
-    if (activities.length > 100) activities.splice(100);
-    localStorage.setItem('adminActivities', JSON.stringify(activities));
-  };
+  const logout = () => signOut(auth);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        isAuthenticated,
-        login,
-        logout,
-        loading,
-        logActivity
-      }}
-    >
-      {children}
+    <AuthContext.Provider value={{ currentUser, userData, logout, loading }}>
+      {!loading && children}
     </AuthContext.Provider>
   );
 };
