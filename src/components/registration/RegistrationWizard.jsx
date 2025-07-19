@@ -94,9 +94,14 @@ const RegistrationWizard = () => {
         const authResult = await register({
           email: formData.businessInfo.email,
           password: stepData.password,
-          displayName: stepData.ownerName,
+          userName: formData.businessInfo.ownerName,
+          businessName: formData.businessInfo.businessName,
+          role: 'serviceCenter',
+          isOwner: true,
+          phone: formData.businessInfo.phone,
         });
-
+        console.log('Auth Result:', authResult);
+        
         if (authResult.success) {
           // Submit service center registration
           const registrationData = {

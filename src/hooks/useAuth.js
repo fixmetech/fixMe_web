@@ -47,7 +47,7 @@ export const useAuth = () => {
   const login = async (credentials) => {
     try {
       const result = await dispatch(loginUser(credentials));
-      return { success: !result.error, error: result.error };
+      return { success: !result.error, error: result.error, user: result.payload };
     } catch (error) {
       return { success: false, error: error.message };
     }
@@ -56,7 +56,7 @@ export const useAuth = () => {
   const register = async (userData) => {
     try {
       const result = await dispatch(registerUser(userData));
-      return { success: !result.error, error: result.error };
+      return { success: !result.error, error: result.error, user: result.payload };
     } catch (error) {
       return { success: false, error: error.message };
     }

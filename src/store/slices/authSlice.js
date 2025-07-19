@@ -1,25 +1,31 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { 
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail,
-  updateProfile
-} from '@firebase/auth';
-import { auth } from '../../config/firebase';
+  updateProfile,
+} from "@firebase/auth";
+import { collection, query, where, getDocs, doc, setDoc } from '@firebase/firestore';
+import { auth, db } from "../../config/firebase";
 
 // Async thunks for authentication
 export const loginUser = createAsyncThunk(
-  'auth/loginUser',
+  "auth/loginUser",
   async ({ email, password, rememberMe }, { rejectWithValue }) => {
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
       const user = userCredential.user;
-      
+
       return {
         uid: user.uid,
         email: user.email,
         displayName: user.displayName,
+        role: user.role,
         photoURL: user.photoURL,
         emailVerified: user.emailVerified,
         rememberMe,
@@ -34,22 +40,60 @@ export const loginUser = createAsyncThunk(
 );
 
 export const registerUser = createAsyncThunk(
-  'auth/registerUser',
-  async ({ email, password, displayName }, { rejectWithValue }) => {
+  "auth/registerUser",
+  async (
+    { email, password, userName, businessName, role, isOwner, phone },
+    { rejectWithValue }
+  ) => {
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      // 1. Check if business name already exists
+      const serviceCentersRef = collection(db, "serviceCenters");
+      const q = query(
+        serviceCentersRef,
+        where("businessName", "==", businessName)
+      );
+      const querySnapshot = await getDocs(q);
+
+      if (!querySnapshot.empty) {
+        if (isOwner) {
+          return rejectWithValue({
+            code: "business-name-taken",
+            message: "Business name already exists.",
+          });
+        }
+      }
+
+      // 2. Register the user
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
       const user = userCredential.user;
-      
-      // Update user profile with display name
+
+      // 3. Update Firebase user profile
       await updateProfile(user, {
-        displayName: displayName,
+        displayName: userName,
       });
-      
+
+      // 4. Save user info to Firestore (users collection)
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        email: user.email,
+        userName,
+        businessName,
+        role,
+        isOwner,
+        phone,
+        createdAt: new Date(),
+      });
+
       return {
         uid: user.uid,
         email: user.email,
-        displayName: displayName,
-        photoURL: user.photoURL,
+        displayName: userName,
+        role: role,
+        photoURL: user.photoURL || null,
         emailVerified: user.emailVerified,
       };
     } catch (error) {
@@ -62,7 +106,7 @@ export const registerUser = createAsyncThunk(
 );
 
 export const logoutUser = createAsyncThunk(
-  'auth/logoutUser',
+  "auth/logoutUser",
   async (_, { rejectWithValue }) => {
     try {
       await signOut(auth);
@@ -77,11 +121,11 @@ export const logoutUser = createAsyncThunk(
 );
 
 export const resetPassword = createAsyncThunk(
-  'auth/resetPassword',
+  "auth/resetPassword",
   async (email, { rejectWithValue }) => {
     try {
       await sendPasswordResetEmail(auth, email);
-      return { message: 'Password reset email sent successfully' };
+      return { message: "Password reset email sent successfully" };
     } catch (error) {
       return rejectWithValue({
         code: error.code,
@@ -101,7 +145,7 @@ const initialState = {
 };
 
 const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
     clearError: (state) => {
@@ -180,16 +224,17 @@ const authSlice = createSlice({
       })
       .addCase(resetPassword.fulfilled, (state, action) => {
         state.loading = false;
-        state.passwordResetStatus = 'success';
+        state.passwordResetStatus = "success";
         state.error = null;
       })
       .addCase(resetPassword.rejected, (state, action) => {
         state.loading = false;
-        state.passwordResetStatus = 'error';
+        state.passwordResetStatus = "error";
         state.error = action.payload;
       });
   },
 });
 
-export const { clearError, clearPasswordResetStatus, setUser, clearAuth } = authSlice.actions;
+export const { clearError, clearPasswordResetStatus, setUser, clearAuth } =
+  authSlice.actions;
 export default authSlice.reducer;

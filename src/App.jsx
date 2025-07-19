@@ -30,7 +30,7 @@ function App() {
           <Route
             path="/admin/*"
             element={
-              <ProtectedRoute requireAuth={true}>
+              <ProtectedRoute requireAuth={true} allowedRoles={['admin']}>
                 <AdminDashboard />
               </ProtectedRoute>
             }
@@ -38,7 +38,7 @@ function App() {
           <Route
             path="/service/*"
             element={
-              <ProtectedRoute requireAuth={true}>
+              <ProtectedRoute requireAuth={true} allowedRoles={['service']}>
                 <ServiceDashboard />
               </ProtectedRoute>
             }
