@@ -25,6 +25,21 @@ const AuthGuard = ({
   const navigate = useNavigate();
   const location = useLocation();
 
+  const getdefaultRedirect = (role) => {
+    switch(role) {
+      case 'admin':
+        return '/admin';
+      case 'service':
+        return '/service';
+      case 'serviceCenter':
+        return '/service-center';
+      case 'moderator':
+        return '/moderator';
+      default:
+        return '/home';
+    }
+  }
+
   useEffect(() => {
     console.log('running auth guard');
 
@@ -47,7 +62,7 @@ const AuthGuard = ({
     // (e.g., login page when already logged in)
     if (!requireAuth && isAuthenticated) {
       const userRole = user?.role || 'user';
-      const redirectTo = userRole === 'admin' ? '/admin' : userRole === 'service' ? '/service' : '/home';
+      const redirectTo = getdefaultRedirect(userRole);
       const from = location.state?.from?.pathname || redirectTo;
       navigate(from, { replace: true });
       return;
