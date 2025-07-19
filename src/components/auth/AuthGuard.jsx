@@ -62,9 +62,9 @@ const AuthGuard = ({
     // (e.g., login page when already logged in)
     if (!requireAuth && isAuthenticated) {
       const userRole = user?.role || 'user';
-      const redirectTo = getdefaultRedirect(userRole);
-      const from = location.state?.from?.pathname || redirectTo;
-      navigate(from, { replace: true });
+      const redirectPath = getdefaultRedirect(userRole);
+      console.log(`User role: ${user?.role} - redirecting to ${redirectPath}`);
+      navigate(redirectPath, { replace: true });
       return;
     }
 

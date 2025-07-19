@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/CommonAuth';
 import { 
   Menu, 
   Bell, 
@@ -12,6 +11,7 @@ import {
   Clock,
   AlertTriangle
 } from 'lucide-react';
+import useAuth from '../../hooks/useAuth';
 
 const Header = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
