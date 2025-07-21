@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Search, 
   Filter, 
@@ -11,9 +11,11 @@ import {
   Camera,
   Phone,
   Award,
-  AlertTriangle
+  AlertTriangle,
+  RefreshCw
 } from 'lucide-react';
 import RegistrationModal from './RegistrationModal';
+import moderatorApi from '../../../services/moderatorApi';
 
 const TechnicianRegistrations = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -21,96 +23,116 @@ const TechnicianRegistrations = () => {
   const [typeFilter, setTypeFilter] = useState('all');
   const [selectedRegistration, setSelectedRegistration] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  
+  // API state
+  const [registrations, setRegistrations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [pendingCount, setPendingCount] = useState(0);
 
-  const registrations = [
-    {
-      id: 1,
-      name: 'John Doe',
-      email: 'john.doe@email.com',
-      phone: '+94 77 123 4567',
-      profession: 'Electrician',
-      experience: '8 years',
-      submittedAt: '2024-01-15 10:30 AM',
-      status: 'pending',
-      type: 'professional', // professional, experience, probation
-      documents: {
-        nic: { uploaded: true, verified: false },
-        photo: { uploaded: true, verified: false },
-        certificate: { uploaded: true, verified: false },
-        workSamples: { uploaded: false, verified: false },
-        references: { uploaded: false, verified: false }
-      },
-      verificationStatus: {
-        identity: 'pending',
-        phone: 'verified',
-        skills: 'pending',
-        background: 'pending'
-      },
-      location: 'Colombo, Sri Lanka',
-      specializations: ['Residential Wiring', 'Commercial Electrical', 'Solar Installation'],
-      notes: 'Experienced electrician with valid certification'
-    },
-    {
-      id: 2,
-      name: 'Mike Chen',
-      email: 'mike.chen@email.com',
-      phone: '+94 77 234 5678',
-      profession: 'Plumber',
-      experience: '5 years',
-      submittedAt: '2024-01-15 09:15 AM',
-      status: 'pending',
-      type: 'experience',
-      documents: {
-        nic: { uploaded: true, verified: true },
-        photo: { uploaded: true, verified: true },
-        certificate: { uploaded: false, verified: false },
-        workSamples: { uploaded: true, verified: false },
-        references: { uploaded: true, verified: false }
-      },
-      verificationStatus: {
-        identity: 'verified',
-        phone: 'verified',
-        skills: 'pending',
-        background: 'pending'
-      },
-      location: 'Kandy, Sri Lanka',
-      specializations: ['Pipe Installation', 'Leak Repair', 'Bathroom Renovation'],
-      notes: 'No formal certification but extensive work portfolio'
-    },
-    {
-      id: 3,
-      name: 'Sarah Ahmed',
-      email: 'sarah.ahmed@email.com',
-      phone: '+94 77 345 6789',
-      profession: 'Mechanic',
-      experience: '3 years',
-      submittedAt: '2024-01-14 16:45 PM',
-      status: 'reviewing',
-      type: 'professional',
-      documents: {
-        nic: { uploaded: true, verified: true },
-        photo: { uploaded: true, verified: true },
-        certificate: { uploaded: true, verified: true },
-        workSamples: { uploaded: false, verified: false },
-        references: { uploaded: false, verified: false }
-      },
-      verificationStatus: {
-        identity: 'verified',
-        phone: 'verified',
-        skills: 'verified',
-        background: 'pending'
-      },
-      location: 'Galle, Sri Lanka',
-      specializations: ['Engine Repair', 'Brake Service', 'Oil Change'],
-      notes: 'Recent graduate with automotive certification'
+  // Fetch registrations from API
+  const fetchRegistrations = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await moderatorApi.getAllRegistrations();
+      
+      if (response.success) {
+        setRegistrations(response.data || []);
+        const pending = (response.data || []).filter(reg => reg.status === 'pending').length;
+        setPendingCount(pending);
+      } else {
+        setError(response.error || 'Failed to fetch registrations');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to fetch registrations');
+      console.error('Error fetching registrations:', err);
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+
+  // Load registrations on component mount
+  useEffect(() => {
+    fetchRegistrations();
+  }, []);
+
+  // Handle registration approval
+  const handleApprove = async (registrationId, badgeType) => {
+    try {
+      setLoading(true);
+      const response = await moderatorApi.reviewRegistration(registrationId, 'approved', null, badgeType);
+      
+      if (response.success) {
+        // Update local state
+        setRegistrations(prev => 
+          prev.map(reg => 
+            reg.id === registrationId 
+              ? { ...reg, status: 'approved', badgeType, reviewedAt: new Date().toISOString() }
+              : reg
+          )
+        );
+        setPendingCount(prev => prev - 1);
+        console.log(`Registration ${registrationId} approved with badge: ${badgeType}`);
+      } else {
+        setError(response.error || 'Failed to approve registration');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to approve registration');
+      console.error('Error approving registration:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle registration rejection
+  const handleReject = async (registrationId, reason) => {
+    try {
+      setLoading(true);
+      const response = await moderatorApi.reviewRegistration(registrationId, 'rejected', reason);
+      
+      if (response.success) {
+        // Update local state
+        setRegistrations(prev => 
+          prev.map(reg => 
+            reg.id === registrationId 
+              ? { ...reg, status: 'rejected', rejectionReason: reason, reviewedAt: new Date().toISOString() }
+              : reg
+          )
+        );
+        setPendingCount(prev => prev - 1);
+        console.log(`Registration ${registrationId} rejected for reason: ${reason}`);
+      } else {
+        setError(response.error || 'Failed to reject registration');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to reject registration');
+      console.error('Error rejecting registration:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Get document URL
+  const getDocumentUrl = async (registrationId, documentType) => {
+    try {
+      const response = await moderatorApi.getDocumentUrl(registrationId, documentType);
+      if (response.success) {
+        return response.data.signedUrl;
+      } else {
+        throw new Error(response.error || 'Failed to get document URL');
+      }
+    } catch (err) {
+      console.error('Error getting document URL:', err);
+      throw err;
+    }
+  };
 
   const filteredRegistrations = registrations.filter(registration => {
     const matchesSearch = 
-      registration.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      registration.profession.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      registration.email.toLowerCase().includes(searchTerm.toLowerCase());
+      (registration.name || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (registration.profession || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (registration.email || '').toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesStatus = statusFilter === 'all' || registration.status === statusFilter;
     const matchesType = typeFilter === 'all' || registration.type === typeFilter;
@@ -165,15 +187,40 @@ const TechnicianRegistrations = () => {
     setShowModal(false);
   };
 
-  const handleApprove = (registrationId, badgeType) => {
-    console.log(`Approving registration ${registrationId} with badge: ${badgeType}`);
-    // Handle approval logic
-  };
+  // Loading state
+  if (loading && registrations.length === 0) {
+    return (
+      <div className="space-y-6">
+        <div className="flex justify-center items-center h-64">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+          <span className="ml-3 text-gray-600">Loading registrations...</span>
+        </div>
+      </div>
+    );
+  }
 
-  const handleReject = (registrationId, reason) => {
-    console.log(`Rejecting registration ${registrationId} for reason: ${reason}`);
-    // Handle rejection logic
-  };
+  // Error state
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6">
+          <div className="flex">
+            <AlertTriangle className="h-5 w-5 text-red-400" />
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800">Error Loading Registrations</h3>
+              <p className="mt-1 text-sm text-red-700">{error}</p>
+              <button
+                onClick={fetchRegistrations}
+                className="mt-3 text-sm bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1 rounded"
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -186,7 +233,24 @@ const TechnicianRegistrations = () => {
         <div className="mt-4 md:mt-0 flex items-center space-x-4">
           <span className="text-sm text-gray-600">
             {filteredRegistrations.length} registrations
+            {pendingCount > 0 && (
+              <span className="ml-2 bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs">
+                {pendingCount} pending
+              </span>
+            )}
           </span>
+          <button
+            onClick={fetchRegistrations}
+            disabled={loading}
+            className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg flex items-center"
+          >
+            {loading ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+            ) : (
+              <RefreshCw className="h-4 w-4 mr-2" />
+            )}
+            Refresh
+          </button>
         </div>
       </div>
 
@@ -266,41 +330,41 @@ const TechnicianRegistrations = () => {
                         </div>
                       </div>
                       <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">{registration.name}</div>
-                        <div className="text-sm text-gray-500">{registration.email}</div>
-                        <div className="text-sm text-gray-500">{registration.phone}</div>
+                        <div className="text-sm font-medium text-gray-900">{registration.name || 'N/A'}</div>
+                        <div className="text-sm text-gray-500">{registration.email || 'N/A'}</div>
+                        <div className="text-sm text-gray-500">{registration.phone || 'N/A'}</div>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{registration.profession}</div>
-                    <div className="text-sm text-gray-500">{registration.experience} experience</div>
-                    <div className="text-sm text-gray-500">{registration.location}</div>
+                    <div className="text-sm text-gray-900">{registration.profession || 'N/A'}</div>
+                    <div className="text-sm text-gray-500">{registration.experience || 'N/A'} experience</div>
+                    <div className="text-sm text-gray-500">{registration.location || 'N/A'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(registration.type)}`}>
-                      {getTypeBadge(registration.type)}
+                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(registration.type || 'pending')}`}>
+                      {getTypeBadge(registration.type || 'pending')}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="space-y-1">
                       <div className="flex items-center space-x-2">
-                        {getVerificationIcon(registration.verificationStatus.identity)}
+                        {getVerificationIcon(registration.verificationStatus?.identity || 'pending')}
                         <span className="text-xs text-gray-600">Identity</span>
                       </div>
                       <div className="flex items-center space-x-2">
-                        {getVerificationIcon(registration.verificationStatus.phone)}
+                        {getVerificationIcon(registration.verificationStatus?.phone || 'pending')}
                         <span className="text-xs text-gray-600">Phone</span>
                       </div>
                       <div className="flex items-center space-x-2">
-                        {getVerificationIcon(registration.verificationStatus.skills)}
+                        {getVerificationIcon(registration.verificationStatus?.skills || 'pending')}
                         <span className="text-xs text-gray-600">Skills</span>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(registration.status)}`}>
-                      {registration.status.charAt(0).toUpperCase() + registration.status.slice(1)}
+                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(registration.status || 'pending')}`}>
+                      {(registration.status || 'pending').charAt(0).toUpperCase() + (registration.status || 'pending').slice(1)}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -334,6 +398,8 @@ const TechnicianRegistrations = () => {
           onClose={closeModal}
           onApprove={handleApprove}
           onReject={handleReject}
+          getDocumentUrl={getDocumentUrl}
+          loading={loading}
         />
       )}
     </div>
