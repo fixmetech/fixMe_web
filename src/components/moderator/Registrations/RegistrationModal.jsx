@@ -15,12 +15,13 @@ import {
   AlertTriangle
 } from 'lucide-react';
 
-const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
+const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocumentUrl, loading }) => {
   const [activeTab, setActiveTab] = useState('overview');
   const [decision, setDecision] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [badgeType, setBadgeType] = useState('');
   const [notes, setNotes] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: User },
@@ -29,13 +30,34 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
     { id: 'decision', label: 'Decision', icon: Award }
   ];
 
-  const handleSubmitDecision = () => {
-    if (decision === 'approve') {
-      onApprove(registration.id, badgeType);
-    } else if (decision === 'reject') {
-      onReject(registration.id, rejectionReason);
+  const handleSubmitDecision = async () => {
+    if (!decision) return;
+    
+    setSubmitting(true);
+    try {
+      if (decision === 'approve') {
+        await onApprove(registration.id, badgeType);
+      } else if (decision === 'reject') {
+        await onReject(registration.id, rejectionReason);
+      }
+      onClose();
+    } catch (error) {
+      console.error('Error submitting decision:', error);
+    } finally {
+      setSubmitting(false);
     }
-    onClose();
+  };
+
+  const handleViewDocument = async (documentType) => {
+    try {
+      if (getDocumentUrl) {
+        const url = await getDocumentUrl(registration.id, documentType);
+        window.open(url, '_blank');
+      }
+    } catch (error) {
+      console.error('Error viewing document:', error);
+      alert('Failed to load document');
+    }
   };
 
   const getVerificationIcon = (status) => {
@@ -55,19 +77,19 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">Full Name</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.name}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.name || 'N/A'}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Email</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.email}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.email || 'N/A'}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Phone</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.phone}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.phone || 'N/A'}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Location</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.location}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.location || 'N/A'}</p>
           </div>
         </div>
       </div>
@@ -78,16 +100,16 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">Profession</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.profession}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.profession || 'N/A'}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Experience</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.experience}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.experience || 'N/A'}</p>
           </div>
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700">Specializations</label>
             <div className="mt-1 flex flex-wrap gap-2">
-              {registration.specializations.map((spec, index) => (
+              {(registration.specializations || []).map((spec, index) => (
                 <span key={index} className="inline-flex px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
                   {spec}
                 </span>
@@ -96,7 +118,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
           </div>
           <div className="md:col-span-2">
             <label className="block text-sm font-medium text-gray-700">Notes</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.notes}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.notes || 'No notes provided'}</p>
           </div>
         </div>
       </div>
@@ -129,25 +151,31 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
           <div className="flex items-center justify-between mb-3">
             <h4 className="font-medium text-gray-900">National ID Card</h4>
             <div className="flex items-center space-x-2">
-              {registration.documents.nic.uploaded ? (
+              {registration.documents?.nic?.uploaded ? (
                 <CheckCircle className="w-5 h-5 text-green-500" />
               ) : (
                 <XCircle className="w-5 h-5 text-red-500" />
               )}
             </div>
           </div>
-          {registration.documents.nic.uploaded ? (
+          {registration.documents?.nic?.uploaded ? (
             <div className="space-y-2">
               <div className="bg-gray-100 rounded-lg p-4 text-center">
                 <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
                 <p className="text-sm text-gray-600">NIC_front.jpg</p>
               </div>
               <div className="flex space-x-2">
-                <button className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
+                <button 
+                  onClick={() => handleViewDocument('nic')}
+                  className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                >
                   <Eye className="w-4 h-4 inline mr-1" />
                   View
                 </button>
-                <button className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700">
+                <button 
+                  onClick={() => handleViewDocument('nic')}
+                  className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                >
                   <Download className="w-4 h-4 inline mr-1" />
                   Download
                 </button>
@@ -163,14 +191,14 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
           <div className="flex items-center justify-between mb-3">
             <h4 className="font-medium text-gray-900">Profile Photo</h4>
             <div className="flex items-center space-x-2">
-              {registration.documents.photo.uploaded ? (
+              {registration.documents?.photo?.uploaded ? (
                 <CheckCircle className="w-5 h-5 text-green-500" />
               ) : (
                 <XCircle className="w-5 h-5 text-red-500" />
               )}
             </div>
           </div>
-          {registration.documents.photo.uploaded ? (
+          {registration.documents?.photo?.uploaded ? (
             <div className="space-y-2">
               <div className="bg-gray-100 rounded-lg p-4 text-center">
                 <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
@@ -198,25 +226,31 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
             <div className="flex items-center justify-between mb-3">
               <h4 className="font-medium text-gray-900">Professional Certificate</h4>
               <div className="flex items-center space-x-2">
-                {registration.documents.certificate.uploaded ? (
+                {registration.documents?.certificate?.uploaded ? (
                   <CheckCircle className="w-5 h-5 text-green-500" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-500" />
                 )}
               </div>
             </div>
-            {registration.documents.certificate.uploaded ? (
+            {registration.documents?.certificate?.uploaded ? (
               <div className="space-y-2">
                 <div className="bg-gray-100 rounded-lg p-4 text-center">
                   <Award className="w-8 h-8 text-gray-400 mx-auto mb-2" />
                   <p className="text-sm text-gray-600">certificate.pdf</p>
                 </div>
                 <div className="flex space-x-2">
-                  <button className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
+                  <button 
+                    onClick={() => handleViewDocument('certificate')}
+                    className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                  >
                     <Eye className="w-4 h-4 inline mr-1" />
                     View
                   </button>
-                  <button className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700">
+                  <button 
+                    onClick={() => handleViewDocument('certificate')}
+                    className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                  >
                     <Download className="w-4 h-4 inline mr-1" />
                     Download
                   </button>
@@ -234,14 +268,14 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
             <div className="flex items-center justify-between mb-3">
               <h4 className="font-medium text-gray-900">Work Samples</h4>
               <div className="flex items-center space-x-2">
-                {registration.documents.workSamples.uploaded ? (
+                {registration.documents?.workSamples?.uploaded ? (
                   <CheckCircle className="w-5 h-5 text-green-500" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-500" />
                 )}
               </div>
             </div>
-            {registration.documents.workSamples.uploaded ? (
+            {registration.documents?.workSamples?.uploaded ? (
               <div className="space-y-2">
                 <div className="bg-gray-100 rounded-lg p-4 text-center">
                   <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
@@ -272,7 +306,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus.identity)}
+                {getVerificationIcon(registration.verificationStatus?.identity || 'pending')}
                 <span className="text-sm font-medium text-gray-900">Identity Verification</span>
               </div>
               <span className="text-xs text-gray-500">NIC + Photo Match</span>
@@ -280,7 +314,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
 
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus.phone)}
+                {getVerificationIcon(registration.verificationStatus?.phone || 'pending')}
                 <span className="text-sm font-medium text-gray-900">Phone Verification</span>
               </div>
               <span className="text-xs text-gray-500">OTP Verified</span>
@@ -288,7 +322,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
 
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus.skills)}
+                {getVerificationIcon(registration.verificationStatus?.skills || 'pending')}
                 <span className="text-sm font-medium text-gray-900">Skills Verification</span>
               </div>
               <span className="text-xs text-gray-500">
@@ -298,7 +332,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
 
             <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus.background)}
+                {getVerificationIcon(registration.verificationStatus?.background || 'pending')}
                 <span className="text-sm font-medium text-gray-900">Background Check</span>
               </div>
               <span className="text-xs text-gray-500">Manual Review</span>
@@ -448,7 +482,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Review Registration</h2>
-            <p className="text-gray-600">{registration.name} - {registration.profession}</p>
+            <p className="text-gray-600">{registration.name || 'Unknown'} - {registration.profession || 'N/A'}</p>
           </div>
           <button
             onClick={onClose}
@@ -501,12 +535,21 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject }) => {
             <button
               onClick={handleSubmitDecision}
               disabled={
+                submitting ||
                 (decision === 'approve' && !badgeType) ||
                 (decision === 'reject' && !rejectionReason)
               }
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
             >
-              {decision === 'approve' ? 'Approve Application' : 'Reject Application'}
+              {submitting && (
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+              )}
+              {submitting 
+                ? 'Processing...' 
+                : decision === 'approve' 
+                  ? 'Approve Application' 
+                  : 'Reject Application'
+              }
             </button>
           )}
         </div>
