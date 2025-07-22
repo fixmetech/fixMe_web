@@ -88,8 +88,8 @@ const Calendar = ({ appointments }) => {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-8">
+    <div className="p-3">
+      <div className="mb-6">
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Calendar</h1>
@@ -99,7 +99,7 @@ const Calendar = ({ appointments }) => {
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
+        <div className="p-4 border-b border-gray-200">
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold text-gray-900">
               {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
@@ -107,7 +107,7 @@ const Calendar = ({ appointments }) => {
             <div className="flex space-x-2">
               <button
                 onClick={previousMonth}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -134,7 +134,7 @@ const Calendar = ({ appointments }) => {
         </div>
       </div>
 
-      <div className="mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Legend</h3>
         <div className="flex flex-wrap gap-4">
           <div className="flex items-center space-x-2">

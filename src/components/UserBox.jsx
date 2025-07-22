@@ -103,7 +103,7 @@ const UserBox = () => {
         </p>
       </div>
 
-      <div className="space-y-12">
+      <div className="space-y-8">
         {roles.map((role, index) => {
           const Icon = role.icon;
           const isActive = activeCard === index;
@@ -134,7 +134,7 @@ const UserBox = () => {
                   <img
                     src={role.mobileImg}
                     alt={`${role.title} app`}
-                    className="w-24 h-auto md:w-32 object-contain rounded-xl animate-bounce"
+                    className="w-24 h-auto mask-b-to-pink-200 md:w-32 object-contain rounded-xl animate-bounce"
                   />
                 </div>
 

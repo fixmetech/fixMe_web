@@ -114,7 +114,7 @@ const AboutUs = () => {
             {['Pabodya', 'Kasun', 'Akith', 'Subahu', 'Manusha', 'Akarsha'].map((name, idx) => (
               <div key={idx} className="bg-white p-6 rounded-xl shadow-md">
                 <img
-                  src={`https://randomuser.me/api/portraits/${idx % 2 === 0 ? 'women' : 'men'}/${20 + idx}.jpg`}
+                  src={`https://randomuser.me/api/portraits/${idx % 6 === 0 ? 'women' : 'men'}/${20 + idx}.jpg`}
                   alt={name}
                   className="w-24 h-24 mx-auto rounded-full mb-4 object-cover"
                 />

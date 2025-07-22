@@ -72,21 +72,7 @@ export const mockServices = [
     isActive: true,
     requiredResources: ['Bay 2', 'Brake Tools'],
   },
-  {
-    id: '3',
-    name: 'Engine Diagnostic',
-    description:
-      'Advanced computer diagnostic to identify engine issues and performance problems.',
-    price: 129.99,
-    duration: 45,
-    category: 'Automotive',
-    tags: ['diagnostic', 'engine', 'computer'],
-    images: [
-      'https://images.pexels.com/photos/3806248/pexels-photo-3806248.jpeg?auto=compress&cs=tinysrgb&w=400',
-    ],
-    isActive: true,
-    requiredResources: ['Diagnostic Equipment', 'Technician'],
-  },
+ 
 ];
 
 // Helper to format date as YYYY-MM-DD string
