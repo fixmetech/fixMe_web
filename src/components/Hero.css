@@ -155,27 +155,39 @@ body, html, .hero-container {
   }
 }
 
-/* Icon positions */
+/* Adjusted orbit icon positions for a circular layout */
 .orbit1 {
-  top: 0;
+  top: 0%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
 }
 
 .orbit2 {
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
+  top: 25%;
+  left: 90%;
+  transform: translate(-50%, -50%);
 }
 
 .orbit3 {
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+  top: 75%;
+  left: 90%;
+  transform: translate(-50%, -50%);
 }
 
 .orbit4 {
-  top: 50%;
-  left: 0;
-  transform: translateY(-50%);
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit5 {
+  top: 75%;
+  left: 10%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit6 {
+  top: 25%;
+  left: 10%;
+  transform: translate(-50%, -50%);
 }

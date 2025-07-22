@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import './Hero.css';
-import { FaTools, FaUserTie, FaClipboardList, FaHeadset } from 'react-icons/fa';
+import { FaTools, FaUserTie, FaClipboardList, FaHeadset, FaCreditCard, FaChartLine } from 'react-icons/fa';
 import technicianImg from '../images/technician.jpg';
 import Users from './UserBox';
 import Services from './Services';
@@ -33,6 +33,8 @@ const Hero = () => {
               <div className="orbit orbit2"><FaUserTie /></div>
               <div className="orbit orbit3"><FaClipboardList /></div>
               <div className="orbit orbit4"><FaHeadset /></div>
+              <div className="orbit orbit5"><FaCreditCard /></div>     
+              <div className="orbit orbit6"><FaChartLine /></div>  
             </div>
           </div>
 
