@@ -22,6 +22,14 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
   const [badgeType, setBadgeType] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  
+  // Verification status state
+  const [verificationStatus, setVerificationStatus] = useState({
+    identity: registration.verificationStatus?.identity || 'pending',
+    phone: registration.verificationStatus?.phone || 'pending',
+    skills: registration.verificationStatus?.skills || 'pending',
+    background: registration.verificationStatus?.background || 'pending',
+  });
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: User },
@@ -69,6 +77,13 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
     }
   };
 
+  const toggleVerificationStatus = (type) => {
+    setVerificationStatus(prev => ({
+      ...prev,
+      [type]: prev[type] === 'verified' ? 'pending' : 'verified'
+    }));
+  };
+
   const renderOverview = () => (
     <div className="space-y-6">
       {/* Personal Information */}
@@ -89,7 +104,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Location</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.location || 'N/A'}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.address || 'N/A'}</p>
           </div>
         </div>
       </div>
@@ -100,7 +115,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-gray-700">Profession</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.profession || 'N/A'}</p>
+            <p className="mt-1 text-sm text-gray-900">{registration.serviceCategory || 'N/A'}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700">Experience</label>
@@ -117,8 +132,8 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
             </div>
           </div>
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium text-gray-700">Notes</label>
-            <p className="mt-1 text-sm text-gray-900">{registration.notes || 'No notes provided'}</p>
+            <label className="block text-sm font-medium text-gray-700">Description</label>
+            <p className="mt-1 text-sm text-gray-900">{registration.serviceDescription || 'No notes provided'}</p>
           </div>
         </div>
       </div>
@@ -144,111 +159,47 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
   );
 
   const renderDocuments = () => (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* NIC Document */}
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="font-medium text-gray-900">National ID Card</h4>
-            <div className="flex items-center space-x-2">
-              {registration.documents?.nic?.uploaded ? (
-                <CheckCircle className="w-5 h-5 text-green-500" />
-              ) : (
-                <XCircle className="w-5 h-5 text-red-500" />
-              )}
-            </div>
-          </div>
-          {registration.documents?.nic?.uploaded ? (
-            <div className="space-y-2">
-              <div className="bg-gray-100 rounded-lg p-4 text-center">
-                <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-600">NIC_front.jpg</p>
-              </div>
-              <div className="flex space-x-2">
-                <button 
-                  onClick={() => handleViewDocument('nic')}
-                  className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
-                >
-                  <Eye className="w-4 h-4 inline mr-1" />
-                  View
-                </button>
-                <button 
-                  onClick={() => handleViewDocument('nic')}
-                  className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
-                >
-                  <Download className="w-4 h-4 inline mr-1" />
-                  Download
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-red-600">Not uploaded</p>
-          )}
-        </div>
-
-        {/* Photo */}
-        <div className="border border-gray-200 rounded-lg p-4">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="font-medium text-gray-900">Profile Photo</h4>
-            <div className="flex items-center space-x-2">
-              {registration.documents?.photo?.uploaded ? (
-                <CheckCircle className="w-5 h-5 text-green-500" />
-              ) : (
-                <XCircle className="w-5 h-5 text-red-500" />
-              )}
-            </div>
-          </div>
-          {registration.documents?.photo?.uploaded ? (
-            <div className="space-y-2">
-              <div className="bg-gray-100 rounded-lg p-4 text-center">
-                <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                <p className="text-sm text-gray-600">profile_photo.jpg</p>
-              </div>
-              <div className="flex space-x-2">
-                <button className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
-                  <Eye className="w-4 h-4 inline mr-1" />
-                  View
-                </button>
-                <button className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700">
-                  <Download className="w-4 h-4 inline mr-1" />
-                  Download
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-red-600">Not uploaded</p>
-          )}
-        </div>
-
-        {/* Certificate */}
-        {registration.type === 'professional' && (
-          <div className="border border-gray-200 rounded-lg p-4">
+    <div className="space-y-8">
+      {/* Basic Documents Section */}
+      <div className="bg-blue-50 rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+          <FileText className="w-5 h-5 mr-2 text-blue-600" />
+          Basic Documents
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* National ID Front */}
+          <div className="border border-gray-200 rounded-lg p-4 bg-white">
             <div className="flex items-center justify-between mb-3">
-              <h4 className="font-medium text-gray-900">Professional Certificate</h4>
+              <h4 className="font-medium text-gray-900">National ID (Front)</h4>
               <div className="flex items-center space-x-2">
-                {registration.documents?.certificate?.uploaded ? (
+                {registration.idProofUrl ? (
                   <CheckCircle className="w-5 h-5 text-green-500" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-500" />
                 )}
               </div>
             </div>
-            {registration.documents?.certificate?.uploaded ? (
+            {registration.idProofUrl ? (
               <div className="space-y-2">
                 <div className="bg-gray-100 rounded-lg p-4 text-center">
-                  <Award className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-sm text-gray-600">certificate.pdf</p>
+                  <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-600">ID Proof Front</p>
                 </div>
                 <div className="flex space-x-2">
                   <button 
-                    onClick={() => handleViewDocument('certificate')}
+                    onClick={() => window.open(registration.idProofUrl, '_blank')}
                     className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
                   >
                     <Eye className="w-4 h-4 inline mr-1" />
                     View
                   </button>
                   <button 
-                    onClick={() => handleViewDocument('certificate')}
+                    onClick={() => {
+                      const link = document.createElement('a');
+                      link.href = registration.idProofUrl;
+                      link.download = 'id_proof_front';
+                      link.click();
+                    }}
                     className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
                   >
                     <Download className="w-4 h-4 inline mr-1" />
@@ -260,37 +211,332 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
               <p className="text-sm text-red-600">Not uploaded</p>
             )}
           </div>
-        )}
 
-        {/* Work Samples */}
-        {registration.type === 'experience' && (
-          <div className="border border-gray-200 rounded-lg p-4">
+          {/* National ID Back */}
+          <div className="border border-gray-200 rounded-lg p-4 bg-white">
             <div className="flex items-center justify-between mb-3">
-              <h4 className="font-medium text-gray-900">Work Samples</h4>
+              <h4 className="font-medium text-gray-900">National ID (Back)</h4>
               <div className="flex items-center space-x-2">
-                {registration.documents?.workSamples?.uploaded ? (
+                {registration.idProofBackUrl ? (
                   <CheckCircle className="w-5 h-5 text-green-500" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-500" />
                 )}
               </div>
             </div>
-            {registration.documents?.workSamples?.uploaded ? (
+            {registration.idProofBackUrl ? (
               <div className="space-y-2">
                 <div className="bg-gray-100 rounded-lg p-4 text-center">
-                  <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-sm text-gray-600">3 work photos</p>
+                  <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-600">ID Proof Back</p>
                 </div>
                 <div className="flex space-x-2">
-                  <button className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
+                  <button 
+                    onClick={() => window.open(registration.idProofBackUrl, '_blank')}
+                    className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                  >
                     <Eye className="w-4 h-4 inline mr-1" />
-                    View All
+                    View
+                  </button>
+                  <button 
+                    onClick={() => {
+                      const link = document.createElement('a');
+                      link.href = registration.idProofBackUrl;
+                      link.download = 'id_proof_back';
+                      link.click();
+                    }}
+                    className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                  >
+                    <Download className="w-4 h-4 inline mr-1" />
+                    Download
                   </button>
                 </div>
               </div>
             ) : (
               <p className="text-sm text-red-600">Not uploaded</p>
             )}
+          </div>
+
+          {/* Profile Photo */}
+          <div className="border border-gray-200 rounded-lg p-4 bg-white">
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="font-medium text-gray-900">Profile Photo</h4>
+              <div className="flex items-center space-x-2">
+                {registration.profilePictureUrl ? (
+                  <CheckCircle className="w-5 h-5 text-green-500" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-red-500" />
+                )}
+              </div>
+            </div>
+            {registration.profilePictureUrl ? (
+              <div className="space-y-2">
+                <div className="bg-gray-100 rounded-lg p-4 text-center">
+                  <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                  <p className="text-sm text-gray-600">Profile Photo</p>
+                </div>
+                <div className="flex space-x-2">
+                  <button 
+                    onClick={() => window.open(registration.profilePictureUrl, '_blank')}
+                    className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                  >
+                    <Eye className="w-4 h-4 inline mr-1" />
+                    View
+                  </button>
+                  <button 
+                    onClick={() => {
+                      const link = document.createElement('a');
+                      link.href = registration.profilePictureUrl;
+                      link.download = 'profile_photo';
+                      link.click();
+                    }}
+                    className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                  >
+                    <Download className="w-4 h-4 inline mr-1" />
+                    Download
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-red-600">Not uploaded</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Verification Documents Section */}
+      <div className="bg-green-50 rounded-lg p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+          <Award className="w-5 h-5 mr-2 text-green-600" />
+          Verification Documents
+          <span className="ml-2 text-sm font-normal text-gray-600">
+            ({registration.verificationType || 'Type not specified'})
+          </span>
+        </h3>
+
+        {/* Certificates Section */}
+        {registration.verificationDocuments?.certificates && registration.verificationDocuments.certificates.length > 0 && (
+          <div className="mb-6">
+            <h4 className="font-medium text-gray-900 mb-3">Professional Certificates</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {registration.verificationDocuments.certificates.map((cert, index) => (
+                <div key={index} className="border border-gray-200 rounded-lg p-4 bg-white">
+                  <div className="bg-gray-100 rounded-lg p-4 text-center mb-3">
+                    <Award className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">Certificate {index + 1}</p>
+                    {cert.originalName && (
+                      <p className="text-xs text-gray-500 truncate">{cert.originalName}</p>
+                    )}
+                  </div>
+                  <div className="flex space-x-2">
+                    <button 
+                      onClick={() => window.open(cert.url, '_blank')}
+                      className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                    >
+                      <Eye className="w-4 h-4 inline mr-1" />
+                      View
+                    </button>
+                    <button 
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = cert.url;
+                        link.download = cert.originalName || `certificate_${index + 1}`;
+                        link.click();
+                      }}
+                      className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                    >
+                      <Download className="w-4 h-4 inline mr-1" />
+                      Download
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Work Photos Section */}
+        {registration.verificationDocuments?.workPhotos && registration.verificationDocuments.workPhotos.length > 0 && (
+          <div className="mb-6">
+            <h4 className="font-medium text-gray-900 mb-3">Work Photos</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {registration.verificationDocuments.workPhotos.map((photo, index) => (
+                <div key={index} className="border border-gray-200 rounded-lg p-4 bg-white">
+                  <div className="bg-gray-100 rounded-lg p-4 text-center mb-3">
+                    <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">Work Photo {index + 1}</p>
+                    {photo.originalName && (
+                      <p className="text-xs text-gray-500 truncate">{photo.originalName}</p>
+                    )}
+                  </div>
+                  <div className="flex space-x-2">
+                    <button 
+                      onClick={() => window.open(photo.url, '_blank')}
+                      className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                    >
+                      <Eye className="w-4 h-4 inline mr-1" />
+                      View
+                    </button>
+                    <button 
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = photo.url;
+                        link.download = photo.originalName || `work_photo_${index + 1}`;
+                        link.click();
+                      }}
+                      className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                    >
+                      <Download className="w-4 h-4 inline mr-1" />
+                      Download
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Recommendation Letters Section */}
+        {registration.verificationDocuments?.recommendationLetters && registration.verificationDocuments.recommendationLetters.length > 0 && (
+          <div className="mb-6">
+            <h4 className="font-medium text-gray-900 mb-3">Recommendation Letters</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {registration.verificationDocuments.recommendationLetters.map((letter, index) => (
+                <div key={index} className="border border-gray-200 rounded-lg p-4 bg-white">
+                  <div className="bg-gray-100 rounded-lg p-4 text-center mb-3">
+                    <FileText className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">Recommendation {index + 1}</p>
+                    {letter.originalName && (
+                      <p className="text-xs text-gray-500 truncate">{letter.originalName}</p>
+                    )}
+                  </div>
+                  <div className="flex space-x-2">
+                    <button 
+                      onClick={() => window.open(letter.url, '_blank')}
+                      className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                    >
+                      <Eye className="w-4 h-4 inline mr-1" />
+                      View
+                    </button>
+                    <button 
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = letter.url;
+                        link.download = letter.originalName || `recommendation_${index + 1}`;
+                        link.click();
+                      }}
+                      className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                    >
+                      <Download className="w-4 h-4 inline mr-1" />
+                      Download
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Client Reviews Section */}
+        {registration.verificationDocuments?.clientReviews && registration.verificationDocuments.clientReviews.length > 0 && (
+          <div className="mb-6">
+            <h4 className="font-medium text-gray-900 mb-3">Client Reviews</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {registration.verificationDocuments.clientReviews.map((review, index) => (
+                <div key={index} className="border border-gray-200 rounded-lg p-4 bg-white">
+                  <div className="bg-gray-100 rounded-lg p-4 text-center mb-3">
+                    <Star className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">Client Review {index + 1}</p>
+                    {review.originalName && (
+                      <p className="text-xs text-gray-500 truncate">{review.originalName}</p>
+                    )}
+                  </div>
+                  <div className="flex space-x-2">
+                    <button 
+                      onClick={() => window.open(review.url, '_blank')}
+                      className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                    >
+                      <Eye className="w-4 h-4 inline mr-1" />
+                      View
+                    </button>
+                    <button 
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = review.url;
+                        link.download = review.originalName || `client_review_${index + 1}`;
+                        link.click();
+                      }}
+                      className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                    >
+                      <Download className="w-4 h-4 inline mr-1" />
+                      Download
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Application Reason Section for Newbie Applications */}
+        {registration.verificationDocuments?.applicationReason && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+            <h4 className="font-medium text-gray-900 mb-2 flex items-center">
+              <AlertTriangle className="w-5 h-5 mr-2 text-yellow-600" />
+              Application Reason (Newbie Application)
+            </h4>
+            <p className="text-sm text-gray-700">{registration.verificationDocuments.applicationReason}</p>
+          </div>
+        )}
+
+        {/* Legacy Certificate Support */}
+        {registration.certificateUrls && registration.certificateUrls.length > 0 && (
+          <div className="mb-6">
+            <h4 className="font-medium text-gray-900 mb-3">Legacy Certificates</h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {registration.certificateUrls.map((cert, index) => (
+                <div key={index} className="border border-gray-200 rounded-lg p-4 bg-white">
+                  <div className="bg-gray-100 rounded-lg p-4 text-center mb-3">
+                    <Award className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">Certificate {index + 1}</p>
+                  </div>
+                  <div className="flex space-x-2">
+                    <button 
+                      onClick={() => window.open(cert.url || cert, '_blank')}
+                      className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700"
+                    >
+                      <Eye className="w-4 h-4 inline mr-1" />
+                      View
+                    </button>
+                    <button 
+                      onClick={() => {
+                        const link = document.createElement('a');
+                        link.href = cert.url || cert;
+                        link.download = `certificate_${index + 1}`;
+                        link.click();
+                      }}
+                      className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700"
+                    >
+                      <Download className="w-4 h-4 inline mr-1" />
+                      Download
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* No Verification Documents Message */}
+        {(!registration.verificationDocuments || 
+          (!registration.verificationDocuments.certificates?.length &&
+           !registration.verificationDocuments.workPhotos?.length &&
+           !registration.verificationDocuments.recommendationLetters?.length &&
+           !registration.verificationDocuments.clientReviews?.length)) &&
+         (!registration.certificateUrls || !registration.certificateUrls.length) && (
+          <div className="text-center py-8">
+            <FileText className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+            <p className="text-gray-600">No verification documents uploaded</p>
           </div>
         )}
       </div>
@@ -304,25 +550,34 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
           <h3 className="text-lg font-semibold text-gray-900">Verification Checklist</h3>
           
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div 
+              onClick={() => toggleVerificationStatus('identity')}
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+            >
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus?.identity || 'pending')}
+                {getVerificationIcon(verificationStatus.identity)}
                 <span className="text-sm font-medium text-gray-900">Identity Verification</span>
               </div>
               <span className="text-xs text-gray-500">NIC + Photo Match</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div 
+              onClick={() => toggleVerificationStatus('phone')}
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+            >
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus?.phone || 'pending')}
+                {getVerificationIcon(verificationStatus.phone)}
                 <span className="text-sm font-medium text-gray-900">Phone Verification</span>
               </div>
               <span className="text-xs text-gray-500">OTP Verified</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div 
+              onClick={() => toggleVerificationStatus('skills')}
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+            >
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus?.skills || 'pending')}
+                {getVerificationIcon(verificationStatus.skills)}
                 <span className="text-sm font-medium text-gray-900">Skills Verification</span>
               </div>
               <span className="text-xs text-gray-500">
@@ -330,9 +585,12 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
               </span>
             </div>
 
-            <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            <div 
+              onClick={() => toggleVerificationStatus('background')}
+              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
+            >
               <div className="flex items-center space-x-3">
-                {getVerificationIcon(registration.verificationStatus?.background || 'pending')}
+                {getVerificationIcon(verificationStatus.background)}
                 <span className="text-sm font-medium text-gray-900">Background Check</span>
               </div>
               <span className="text-xs text-gray-500">Manual Review</span>
@@ -476,7 +734,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
   );
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
         {/* Header */}
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
