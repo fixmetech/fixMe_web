@@ -153,6 +153,29 @@ class ModeratorApiService {
       body: JSON.stringify({ technicianId, ...notificationData }),
     });
   }
+
+  // Interview Management
+  async scheduleInterview(interviewData) {
+    return this.request('/interviews/schedule', {
+      method: 'POST',
+      body: JSON.stringify(interviewData),
+    });
+  }
+
+  async getInterviews() {
+    return this.request('/interviews');
+  }
+
+  async updateInterviewStatus(interviewId, status, notes = null) {
+    return this.request(`/interviews/${interviewId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, notes }),
+    });
+  }
+
+  async getInterviewHistory(registrationId) {
+    return this.request(`/interviews/registration/${registrationId}`);
+  }
 }
 
 // Create and export a singleton instance

@@ -99,12 +99,12 @@ const Header = ({ onMenuClick }) => {
               className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100"
             >
               <img
-                src={user?.avatar}
+                src={user?.avatar || 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop'}
                 alt={user?.name}
                 className="h-8 w-8 rounded-full object-cover"
               />
               <div className="hidden md:block text-left">
-                <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                <p className="text-sm font-medium text-gray-900">{user?.userName}</p>
                 <p className="text-xs text-gray-500">{user?.role}</p>
               </div>
             </button>

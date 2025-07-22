@@ -23,11 +23,7 @@ function App() {
           {/* Public routes with auth guard to redirect if already logged in */}
           <Route
             path="/login"
-            element={
-              <AuthGuard requireAuth={false}>
-                <LoginPage />
-              </AuthGuard>
-            }
+            element={<LoginPage />}
           />
           <Route
             path="/register"
@@ -71,6 +67,16 @@ function App() {
                 allowedRoles={["moderator"]}
               >
                 <ModeratorDashboard />
+              </AuthGuard>
+            }
+          />
+
+          {/* Home route - should redirect authenticated users to their dashboard */}
+          <Route
+            path="/home"
+            element={
+              <AuthGuard requireAuth={false}>
+                <HomePage />
               </AuthGuard>
             }
           />

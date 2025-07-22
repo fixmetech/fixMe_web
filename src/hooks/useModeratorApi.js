@@ -309,3 +309,77 @@ export const useNotifications = () => {
     sendNotification,
   };
 };
+
+// Hook for interview management
+export const useInterviews = () => {
+  const [interviews, setInterviews] = useState([]);
+  const [upcomingInterviews, setUpcomingInterviews] = useState([]);
+  const { loading, error, apiCall } = useModeratorApi();
+
+  const fetchInterviews = async () => {
+    const result = await apiCall(moderatorApi.getInterviews);
+    if (result.success) {
+      setInterviews(result.data);
+      
+      // Filter upcoming interviews
+      const now = new Date();
+      const upcoming = result.data.filter(interview => {
+        const interviewDate = new Date(`${interview.date}T${interview.timeSlot}`);
+        return interviewDate > now && interview.status === 'scheduled';
+      });
+      setUpcomingInterviews(upcoming);
+    }
+    return result;
+  };
+
+  const scheduleInterview = async (interviewData) => {
+    const result = await apiCall(moderatorApi.scheduleInterview, interviewData);
+    if (result.success) {
+      // Add to local state
+      setInterviews(prev => [...prev, result.data]);
+      
+      // Update upcoming if it's in the future
+      const now = new Date();
+      const interviewDate = new Date(`${interviewData.date}T${interviewData.timeSlot}`);
+      if (interviewDate > now) {
+        setUpcomingInterviews(prev => [...prev, result.data]);
+      }
+    }
+    return result;
+  };
+
+  const updateInterviewStatus = async (interviewId, status, notes = null) => {
+    const result = await apiCall(moderatorApi.updateInterviewStatus, interviewId, status, notes);
+    if (result.success) {
+      // Update local state
+      setInterviews(prev => 
+        prev.map(interview => 
+          interview.id === interviewId 
+            ? { ...interview, status, notes, updatedAt: new Date().toISOString() }
+            : interview
+        )
+      );
+      
+      // Remove from upcoming if completed/cancelled
+      if (status === 'completed' || status === 'cancelled') {
+        setUpcomingInterviews(prev => prev.filter(interview => interview.id !== interviewId));
+      }
+    }
+    return result;
+  };
+
+  const getInterviewHistory = async (registrationId) => {
+    return await apiCall(moderatorApi.getInterviewHistory, registrationId);
+  };
+
+  return {
+    interviews,
+    upcomingInterviews,
+    loading,
+    error,
+    fetchInterviews,
+    scheduleInterview,
+    updateInterviewStatus,
+    getInterviewHistory,
+  };
+};

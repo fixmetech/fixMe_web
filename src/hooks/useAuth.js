@@ -13,6 +13,7 @@ import {
 } from '../store/slices/authSlice';
 import { onAuthStateChanged } from '@firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
+import { getAuthErrorMessage } from '../utils/authErrors';
 
 export const useAuth = () => {
   const dispatch = useDispatch();
@@ -73,18 +74,83 @@ export const useAuth = () => {
   const login = async (credentials) => {
     try {
       const result = await dispatch(loginUser(credentials));
-      return { success: !result.error, error: result.error, user: result.payload };
+      
+      // Check if the action was rejected using Redux Toolkit pattern
+      if (loginUser.rejected.match(result)) {
+        // Get user-friendly error message
+        const errorCode = result.payload?.code || 'auth/unknown-error';
+        const friendlyMessage = getAuthErrorMessage(errorCode);
+        
+        return { 
+          success: false, 
+          error: friendlyMessage,
+          errorCode: errorCode
+        };
+      }
+      
+      // Check if the action was fulfilled
+      if (loginUser.fulfilled.match(result)) {
+        return { 
+          success: true, 
+          error: null, 
+          user: result.payload 
+        };
+      }
+      
+      // Fallback for any other case
+      return { 
+        success: false, 
+        error: 'An unexpected error occurred',
+        errorCode: 'auth/unknown-error'
+      };
     } catch (error) {
-      return { success: false, error: error.message };
+      console.error('Login error:', error);
+      return { 
+        success: false, 
+        error: getAuthErrorMessage(error.code || 'auth/unknown-error'),
+        errorCode: error.code
+      };
     }
   };
 
   const register = async (userData) => {
     try {
       const result = await dispatch(registerUser(userData));
-      return { success: !result.error, error: result.error, user: result.payload };
+      
+      // Check if the action was rejected using Redux Toolkit pattern
+      if (registerUser.rejected.match(result)) {
+        const errorCode = result.payload?.code || 'auth/unknown-error';
+        const friendlyMessage = getAuthErrorMessage(errorCode);
+        
+        return { 
+          success: false, 
+          error: friendlyMessage,
+          errorCode: errorCode
+        };
+      }
+      
+      // Check if the action was fulfilled
+      if (registerUser.fulfilled.match(result)) {
+        return { 
+          success: true, 
+          error: null, 
+          user: result.payload 
+        };
+      }
+      
+      // Fallback for any other case
+      return { 
+        success: false, 
+        error: 'An unexpected error occurred',
+        errorCode: 'auth/unknown-error'
+      };
     } catch (error) {
-      return { success: false, error: error.message };
+      console.error('Registration error:', error);
+      return { 
+        success: false, 
+        error: getAuthErrorMessage(error.code || 'auth/unknown-error'),
+        errorCode: error.code
+      };
     }
   };
 
@@ -100,9 +166,40 @@ export const useAuth = () => {
   const sendPasswordReset = async (email) => {
     try {
       const result = await dispatch(resetPassword(email));
-      return { success: !result.error, error: result.error };
+      
+      // Check if the action was rejected using Redux Toolkit pattern
+      if (resetPassword.rejected.match(result)) {
+        const errorCode = result.payload?.code || 'auth/unknown-error';
+        const friendlyMessage = getAuthErrorMessage(errorCode);
+        
+        return { 
+          success: false, 
+          error: friendlyMessage,
+          errorCode: errorCode
+        };
+      }
+      
+      // Check if the action was fulfilled
+      if (resetPassword.fulfilled.match(result)) {
+        return { 
+          success: true, 
+          error: null 
+        };
+      }
+      
+      // Fallback for any other case
+      return { 
+        success: false, 
+        error: 'An unexpected error occurred',
+        errorCode: 'auth/unknown-error'
+      };
     } catch (error) {
-      return { success: false, error: error.message };
+      console.error('Password reset error:', error);
+      return { 
+        success: false, 
+        error: getAuthErrorMessage(error.code || 'auth/unknown-error'),
+        errorCode: error.code
+      };
     }
   };
 

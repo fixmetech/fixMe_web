@@ -46,25 +46,31 @@ const AuthGuard = ({
     // Don't redirect while still loading
     if (loading) return;
     
-    // console.log(user);
-    // console.log(isAuthenticated);
+    console.log('User:', user);
+    console.log('Is Authenticated:', isAuthenticated);
+    console.log('User Role:', user?.role);
 
     // If authentication is required but user is not authenticated
     if (requireAuth && !isAuthenticated) {
       navigate(redirectTo, { 
-        state: { from: location },
-        replace: true 
+        state: { from: location }
       });
       return;
     }
 
     // If authentication is not required but user is authenticated
     // (e.g., login page when already logged in)
-    if (!requireAuth && isAuthenticated) {
-      const userRole = user?.role || 'user';
+    if (!requireAuth && isAuthenticated && user && user.role) {
+      const userRole = user.role;
       const redirectPath = getdefaultRedirect(userRole);
-      console.log(`User role: ${user?.role} - redirecting to ${redirectPath}`);
+      console.log(`User role: ${userRole} - redirecting to ${redirectPath}`);
       navigate(redirectPath, { replace: true });
+      return;
+    }
+
+    // If we're on a non-auth page but user is authenticated but role hasn't loaded yet, wait
+    if (!requireAuth && isAuthenticated && user && !user.role) {
+      console.log('User authenticated but role not loaded yet, waiting...');
       return;
     }
 
@@ -87,8 +93,8 @@ const AuthGuard = ({
     redirectTo
   ]);
 
-  // Show loading spinner while checking authentication
-  if (loading) {
+  // Show loading spinner while checking authentication or loading user role
+  if (loading || (isAuthenticated && !user?.role)) {
     return fallback || (
       <div className="min-h-screen flex items-center justify-center">
         <LoadingSpinner size="large" />
