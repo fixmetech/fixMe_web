@@ -170,9 +170,9 @@ const TechnicianRegistrations = () => {
 
   const getVerificationIcon = (status) => {
     switch (status) {
-      case 'verified': return <CheckCircle className="w-4 h-4 text-green-500" />;
+      case 'approved': return <CheckCircle className="w-4 h-4 text-green-500" />;
       case 'pending': return <Clock className="w-4 h-4 text-yellow-500" />;
-      case 'failed': return <XCircle className="w-4 h-4 text-red-500" />;
+      case 'rejected': return <XCircle className="w-4 h-4 text-red-500" />;
       default: return <Clock className="w-4 h-4 text-gray-400" />;
     }
   };
@@ -337,27 +337,27 @@ const TechnicianRegistrations = () => {
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{registration.profession || 'N/A'}</div>
-                    <div className="text-sm text-gray-500">{registration.experience || 'N/A'} experience</div>
-                    <div className="text-sm text-gray-500">{registration.location || 'N/A'}</div>
+                    <div className="text-sm text-gray-900">{registration.serviceCategory || 'N/A'}</div>
+                    <div className="text-sm text-gray-500">{registration.serviceRadius || 'N/A'} Km Service Radius</div>
+                    <div className="text-sm text-gray-500">{registration.address|| 'N/A'}</div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(registration.type || 'pending')}`}>
-                      {getTypeBadge(registration.type || 'pending')}
+                    <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${getTypeColor(registration.badgeType || 'pending')}`}>
+                      {getTypeBadge(registration.badgeType || 'pending')}
                     </span>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="space-y-1">
                       <div className="flex items-center space-x-2">
-                        {getVerificationIcon(registration.verificationStatus?.identity || 'pending')}
+                        {getVerificationIcon(registration.idProofUrl ? 'approved' : 'pending')}
                         <span className="text-xs text-gray-600">Identity</span>
                       </div>
                       <div className="flex items-center space-x-2">
-                        {getVerificationIcon(registration.verificationStatus?.phone || 'pending')}
-                        <span className="text-xs text-gray-600">Phone</span>
+                        {getVerificationIcon(registration.profilePictureUrl ? 'approved' : 'pending')}
+                        <span className="text-xs text-gray-600">Profile Picture</span>
                       </div>
                       <div className="flex items-center space-x-2">
-                        {getVerificationIcon(registration.verificationStatus?.skills || 'pending')}
+                        {getVerificationIcon(registration.certificateUrls && registration.certificateUrls.length > 0 ? 'approved' : 'pending')}
                         <span className="text-xs text-gray-600">Skills</span>
                       </div>
                     </div>
