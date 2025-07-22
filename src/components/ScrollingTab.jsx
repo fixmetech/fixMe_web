@@ -1,13 +1,21 @@
 // components/ScrollingFeatures.js
 import React, { useRef, useEffect } from 'react';
+import {
+  Car,
+  Truck,
+  Snowflake,
+  Flame,
+  CookingPot,
+  ThermometerSnowflake,
+} from 'lucide-react';
 
 const features = [
-  { icon: '🛠️', label: 'Services' },
-  { icon: '📅', label: 'Manage Bookings' },
-  { icon: '💬', label: 'Chat with Customers' },
-  { icon: '🔔', label: 'Notifications' },
-  { icon: '📝', label: 'Feedback' },
-  { icon: '⭐', label: 'Reviews' },
+  { label: 'Honda Repairs', icon: Car },
+  { label: 'Jeep Maintenance', icon: Truck },
+  { label: 'Fridge Service', icon: Snowflake },
+  { label: 'Iron Repairs', icon: Flame },
+  { label: 'Rice Cooker Repairs', icon: CookingPot },
+  { label: 'Freezer Maintenance', icon: ThermometerSnowflake },
 ];
 
 const ScrollingTab = () => {
@@ -33,21 +41,24 @@ const ScrollingTab = () => {
   }, []);
 
   return (
-    <div className="bg-white px-8 py-5 overflow-hidden mt-2">
+    <div className="bg-gray-50 px-8 py-6 overflow-hidden mt-2">
       <div
         ref={marqueeRef}
-        className="flex space-x-12 whitespace-nowrap overflow-hidden"
-        style={{ width: '100%', whiteSpace: 'nowrap' }}
+        className="flex space-x-8 whitespace-nowrap overflow-hidden"
+        style={{ width: '100%' }}
       >
-        {[...features, ...features].map((item, index) => (
-          <div
-            key={index}
-            className="flex items-center space-x-2 text-blue-700 text-lg font-medium"
-          >
-            <span className="text-xl">{item.icon}</span>
-            <span>{item.label}</span>
-          </div>
-        ))}
+        {[...features, ...features].map((item, index) => {
+          const Icon = item.icon;
+          return (
+            <div
+              key={index}
+              className="flex items-center space-x-3 text-gray-800 text-base font-semibold px-5 py-3 bg-white rounded-xl shadow-md hover:bg-blue-100 transition duration-300 ease-in-out"
+            >
+              <Icon size={22} className="text-blue-600" />
+              <span>{item.label}</span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
