@@ -12,8 +12,11 @@ import {
   FileText,
   Camera,
   Star,
-  AlertTriangle
+  AlertTriangle,
+  Calendar,
+  Video
 } from 'lucide-react';
+import InterviewScheduler from './InterviewScheduler';
 
 const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocumentUrl, loading }) => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -22,6 +25,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
   const [badgeType, setBadgeType] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showInterviewScheduler, setShowInterviewScheduler] = useState(false);
   
   // Verification status state
   const [verificationStatus, setVerificationStatus] = useState({
@@ -54,6 +58,16 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleScheduleInterview = (interviewData) => {
+    console.log('Scheduling interview:', interviewData);
+    // Here you would typically send the interview data to your backend
+    // For now, we'll just log it and close the scheduler
+    setShowInterviewScheduler(false);
+    
+    // You could show a success message here
+    alert(`Interview scheduled successfully for ${interviewData.date} at ${interviewData.timeSlot}`);
   };
 
   const handleViewDocument = async (documentType) => {
@@ -545,6 +559,58 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
 
   const renderVerification = () => (
     <div className="space-y-6">
+      {/* Interview Scheduling Section */}
+      <div className="bg-orange-50 border border-orange-200 rounded-lg p-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center space-x-3">
+            <Video className="w-6 h-6 text-orange-600" />
+            <div>
+              <h3 className="text-lg font-semibold text-orange-900">Interview Verification</h3>
+              <p className="text-sm text-orange-700">Schedule an interview if documents require additional verification</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowInterviewScheduler(true)}
+            className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+          >
+            <Calendar className="w-4 h-4" />
+            <span>Schedule Interview</span>
+          </button>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white rounded-lg p-4 border border-orange-200">
+            <div className="flex items-center space-x-2 mb-2">
+              <Video className="w-5 h-5 text-orange-600" />
+              <h4 className="font-medium text-orange-900">Online Interview</h4>
+            </div>
+            <p className="text-sm text-orange-700">
+              Conduct video interview to verify identity, skills, and documents in real-time
+            </p>
+            <ul className="text-xs text-orange-600 mt-2 space-y-1">
+              <li>• Document verification via screen share</li>
+              <li>• Skills assessment questions</li>
+              <li>• Identity confirmation</li>
+            </ul>
+          </div>
+          
+          <div className="bg-white rounded-lg p-4 border border-orange-200">
+            <div className="flex items-center space-x-2 mb-2">
+              <MapPin className="w-5 h-5 text-orange-600" />
+              <h4 className="font-medium text-orange-900">Physical Interview</h4>
+            </div>
+            <p className="text-sm text-orange-700">
+              In-person meeting for thorough document inspection and practical assessment
+            </p>
+            <ul className="text-xs text-orange-600 mt-2 space-y-1">
+              <li>• Original document inspection</li>
+              <li>• Hands-on skills demonstration</li>
+              <li>• Background verification</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <h3 className="text-lg font-semibold text-gray-900">Verification Checklist</h3>
@@ -810,8 +876,26 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
               }
             </button>
           )}
+          {activeTab === 'verification' && (
+            <button
+              onClick={() => setShowInterviewScheduler(true)}
+              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors flex items-center"
+            >
+              <Calendar className="w-4 h-4 mr-2" />
+              Schedule Interview
+            </button>
+          )}
         </div>
       </div>
+
+      {/* Interview Scheduler Modal */}
+      {showInterviewScheduler && (
+        <InterviewScheduler
+          registration={registration}
+          onSchedule={handleScheduleInterview}
+          onClose={() => setShowInterviewScheduler(false)}
+        />
+      )}
     </div>
   );
 };
