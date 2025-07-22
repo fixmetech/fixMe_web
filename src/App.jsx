@@ -96,8 +96,7 @@ function App() {
                 </ProtectedRoute>
               } 
             />
-            <Route path="/" element={<Navigate to="/admin" />} />
-            <Route path="/" element={<Navigate to="/service" />} />
+            <Route path="/" element={<Navigate to="/home" />} />
           </Routes>
         </div>
       </Router>
