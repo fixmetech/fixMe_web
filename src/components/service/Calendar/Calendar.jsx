@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useAppointments } from '../../hooks/useAppointments';
-import { STATUS_BADGE_COLORS } from '../../utils/constant';
-import { formatTime } from '../../utils/helpers';
+import { STATUS_BADGE_COLORS } from '../../../utils/constant';
+import { formatTime } from '../../../utils/helpers';
 
-const Calendar = () => {
-  const { appointments } = useAppointments();
+const Calendar = ({ appointments }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
@@ -62,7 +60,7 @@ const Calendar = () => {
               <div
                 key={appointment.id}
                 className="text-xs p-1 rounded-md border-l-2 bg-white shadow-sm cursor-pointer hover:shadow-md transition-shadow"
-                style={{ borderLeftColor: STATUS_BADGE_COLORS[appointment.status] }}
+                style={{ borderLeftColor: STATUS_BADGE_COLORS[appointment.status] || '#888' }}
               >
                 <div className="font-medium text-gray-900 truncate">
                   {formatTime(appointment.time)}
