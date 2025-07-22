@@ -1,5 +1,4 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
 import './Hero.css';
 import { FaTools, FaUserTie, FaClipboardList, FaHeadset } from 'react-icons/fa';
 import technicianImg from '../images/technician.jpg';
@@ -7,6 +6,17 @@ import Users from './UserBox';
 import Services from './Services';
 
 const Hero = () => {
+  const [showUsers, setShowUsers] = useState(false); // State to toggle UserBox
+
+  const handleGetStarted = () => {
+    setShowUsers(true);
+    // Optional: Scroll to UserBox
+    setTimeout(() => {
+      const el = document.getElementById('user-box-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
   return (
     <div>
       <div className="hero-container">
@@ -30,13 +40,21 @@ const Hero = () => {
           <div className="hero-content">
             <h1>Join With Us</h1>
             <p>Connecting technicians and customers with a seamless, centralized platform.</p>
-            <Link to="./UserBox" className="hero-button">Get Started →</Link>
+            <button onClick={handleGetStarted} className="hero-button">
+              Get Started →
+            </button>
           </div>
         </div>
-        
       </div>
-      <Users/>
-      <Services/>
+
+      {/* Conditionally show UserBox */}
+      {showUsers && (
+        <div id="user-box-section">
+          <Users />
+        </div>
+      )}
+
+      <Services />
     </div>
   );
 };
