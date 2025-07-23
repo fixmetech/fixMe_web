@@ -6,7 +6,7 @@ import Header from '../components/service/Header';   // You can reuse or create 
 
 import DashboardOverview from '../components/service/Dashboard/Dashboard';
 import Appointments from '../components/service/Appointments/AppointmentList';
-import CalendarPage from '../components/service/Calendar';
+import CalendarPage from '../components/service/Calendar/CalendarPage';
 import Services from '../components/service/Services/ServiceList';
 import Customers from '../components/service/Customers/Customers';
 import Analytics from '../components/service/Analyastic/Analystic';
