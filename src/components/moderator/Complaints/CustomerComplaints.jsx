@@ -25,14 +25,14 @@ const CustomerComplaints = () => {
     {
       id: 1,
       customer: {
-        name: 'Alice Johnson',
-        email: 'alice@email.com',
+        name: 'kasun Silva',
+        email: 'kasun@gmail.com',
         phone: '+94 77 123 4567',
         avatar: 'https://images.pexels.com/photos/1130626/pexels-photo-1130626.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop'
       },
       technician: {
-        name: 'Bob Wilson',
-        email: 'bob@email.com',
+        name: 'Kamindu Mendis',
+        email: 'kamindu@email.com',
         phone: '+94 77 234 5678',
         profession: 'Electrician',
         badge: 'professional',
@@ -63,14 +63,14 @@ const CustomerComplaints = () => {
     {
       id: 2,
       customer: {
-        name: 'David Brown',
-        email: 'david@email.com',
+        name: 'Thilan Weerasinghe',
+        email: 'thilan@email.com',
         phone: '+94 77 345 6789',
         avatar: 'https://images.pexels.com/photos/697509/pexels-photo-697509.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop'
       },
       technician: {
-        name: 'Lisa Garcia',
-        email: 'lisa@email.com',
+        name: 'Dumini Dehigoda',
+        email: 'dumini@email.com',
         phone: '+94 77 456 7890',
         profession: 'Plumber',
         badge: 'experience',
@@ -101,14 +101,14 @@ const CustomerComplaints = () => {
     {
       id: 3,
       customer: {
-        name: 'Emma Davis',
-        email: 'emma@email.com',
+        name: 'Theeshawa Perera',
+        email: 'theeshawa@email.com',
         phone: '+94 77 567 8901',
         avatar: 'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop'
       },
       technician: {
-        name: 'Tom Rodriguez',
-        email: 'tom@email.com',
+        name: 'Parami Jayasinghe',
+        email: 'parami@email.com',
         phone: '+94 77 678 9012',
         profession: 'Mechanic',
         badge: 'probation',

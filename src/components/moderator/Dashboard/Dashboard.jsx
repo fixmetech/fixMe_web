@@ -53,7 +53,7 @@ const Dashboard = () => {
   const pendingRegistrations = [
     {
       id: 1,
-      name: 'John Doe',
+      name: 'Kasun Silva',
       profession: 'Electrician',
       submittedAt: '2 hours ago',
       type: 'Professional',
@@ -62,7 +62,7 @@ const Dashboard = () => {
     },
     {
       id: 2,
-      name: 'Mike Chen',
+      name: 'Nimal Perera',
       profession: 'Plumber',
       submittedAt: '4 hours ago',
       type: 'Experience',
@@ -71,7 +71,7 @@ const Dashboard = () => {
     },
     {
       id: 3,
-      name: 'Sarah Ahmed',
+      name: 'Shamin Fernando',
       profession: 'Mechanic',
       submittedAt: '6 hours ago',
       type: 'Professional',
@@ -83,8 +83,8 @@ const Dashboard = () => {
   const recentComplaints = [
     {
       id: 1,
-      customer: 'Alice Johnson',
-      technician: 'Bob Wilson',
+      customer: 'Thimira Jayasinghe',
+      technician: 'Tharaka Dilan',
       issue: 'Poor service quality',
       severity: 'high',
       submittedAt: '1 hour ago',
@@ -92,8 +92,8 @@ const Dashboard = () => {
     },
     {
       id: 2,
-      customer: 'David Brown',
-      technician: 'Lisa Garcia',
+      customer: 'Nalin De Silva',
+      technician: 'Aruni Perera',
       issue: 'Late arrival',
       severity: 'medium',
       submittedAt: '3 hours ago',
@@ -104,7 +104,7 @@ const Dashboard = () => {
   const probationTechnicians = [
     {
       id: 1,
-      name: 'Tom Rodriguez',
+      name: 'Kamindu Mendis',
       profession: 'Electrician',
       jobsCompleted: 2,
       jobsRemaining: 1,
@@ -113,7 +113,7 @@ const Dashboard = () => {
     },
     {
       id: 2,
-      name: 'Emma Davis',
+      name: 'Anushka Perera',
       profession: 'Plumber',
       jobsCompleted: 1,
       jobsRemaining: 2,

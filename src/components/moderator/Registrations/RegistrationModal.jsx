@@ -120,6 +120,14 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
             <label className="block text-sm font-medium text-gray-700">Location</label>
             <p className="mt-1 text-sm text-gray-900">{registration.address || 'N/A'}</p>
           </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Gender</label>
+            <p className="mt-1 text-sm text-gray-900">{registration.gender || 'N/A'}</p>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">NIC no</label>
+            <p className="mt-1 text-sm text-gray-900">{registration.nicNumber || 'N/A'}</p>
+          </div>
         </div>
       </div>
 
@@ -806,7 +814,7 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Review Registration</h2>
-            <p className="text-gray-600">{registration.name || 'Unknown'} - {registration.profession || 'N/A'}</p>
+            <p className="text-gray-600">{registration.name || 'Unknown'} - {registration.serviceCategory || 'N/A'}</p>
           </div>
           <button
             onClick={onClose}
