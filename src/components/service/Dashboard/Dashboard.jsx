@@ -31,7 +31,7 @@ const Dashboard = () => {
     },
     {
       title: 'Weekly Revenue',
-      value: '$2,847',
+      value: '2,847',
       icon: DollarSign,
       color: 'bg-green-500',
       change: '+8.2%',

@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useAppointments } from '../../hooks/useAppointments';
-import { STATUS_BADGE_COLORS } from '../../utils/constant';
-import { formatTime } from '../../utils/helpers';
+import { STATUS_BADGE_COLORS } from '../../../utils/constant';
+import { formatTime } from '../../../utils/helpers';
 
-const Calendar = () => {
-  const { appointments } = useAppointments();
+const Calendar = ({ appointments }) => {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
@@ -62,7 +60,7 @@ const Calendar = () => {
               <div
                 key={appointment.id}
                 className="text-xs p-1 rounded-md border-l-2 bg-white shadow-sm cursor-pointer hover:shadow-md transition-shadow"
-                style={{ borderLeftColor: STATUS_BADGE_COLORS[appointment.status] }}
+                style={{ borderLeftColor: STATUS_BADGE_COLORS[appointment.status] || '#888' }}
               >
                 <div className="font-medium text-gray-900 truncate">
                   {formatTime(appointment.time)}
@@ -90,22 +88,18 @@ const Calendar = () => {
   };
 
   return (
-    <div className="p-6">
-      <div className="mb-8">
+    <div className="p-3">
+      <div className="mb-6">
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Calendar</h1>
             <p className="text-gray-600">View and manage appointments in calendar format</p>
           </div>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors">
-            <Plus className="w-4 h-4" />
-            <span>New Appointment</span>
-          </button>
         </div>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-6 border-b border-gray-200">
+        <div className="p-4 border-b border-gray-200">
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold text-gray-900">
               {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
@@ -113,7 +107,7 @@ const Calendar = () => {
             <div className="flex space-x-2">
               <button
                 onClick={previousMonth}
-                className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -140,7 +134,7 @@ const Calendar = () => {
         </div>
       </div>
 
-      <div className="mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="mt-6 bg-white rounded-xl shadow-sm border border-gray-200 p-4">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Legend</h3>
         <div className="flex flex-wrap gap-4">
           <div className="flex items-center space-x-2">

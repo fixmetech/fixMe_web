@@ -1,22 +1,22 @@
-import React, { useState } from 'react';
-import { X, Save, Upload, Tag, DollarSign, Clock } from 'lucide-react';
-import { useServices } from '../../../hooks/useService';
-import { SERVICE_CATEGORIES } from '../../../utils/constant';
+import React, { useState } from "react";
+import { X, Save, Upload, Tag, DollarSign, Clock } from "lucide-react";
+import { useServices } from "../../../hooks/useService";
+import { SERVICE_CATEGORIES } from "../../../utils/constant";
 
 const ServiceModal = ({ service, onClose }) => {
   const { createService, updateService } = useServices();
   const [formData, setFormData] = useState({
-    name: service?.name || '',
-    description: service?.description || '',
+    name: service?.name || "",
+    description: service?.description || "",
     price: service?.price || 0,
     duration: service?.duration || 30,
     category: service?.category || SERVICE_CATEGORIES[0],
     tags: service?.tags || [],
     images: service?.images || [],
     isActive: service?.isActive !== undefined ? service.isActive : true,
-    requiredResources: service?.requiredResources || []
+    requiredResources: service?.requiredResources || [],
   });
-  const [tagInput, setTagInput] = useState('');
+  const [tagInput, setTagInput] = useState("");
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -32,32 +32,32 @@ const ServiceModal = ({ service, onClose }) => {
     if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) {
       setFormData({
         ...formData,
-        tags: [...formData.tags, tagInput.trim()]
+        tags: [...formData.tags, tagInput.trim()],
       });
-      setTagInput('');
+      setTagInput("");
     }
   };
 
   const handleRemoveTag = (tagToRemove) => {
     setFormData({
       ...formData,
-      tags: formData.tags.filter(tag => tag !== tagToRemove)
+      tags: formData.tags.filter((tag) => tag !== tagToRemove),
     });
   };
 
   const handleKeyPress = (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       e.preventDefault();
       handleAddTag();
     }
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center p-6 border-b border-gray-200">
           <h2 className="text-2xl font-bold text-gray-900">
-            {service ? 'Edit Service' : 'Add New Service'}
+            {service ? "Edit Service" : "Add New Service"}
           </h2>
           <button
             onClick={onClose}
@@ -70,45 +70,62 @@ const ServiceModal = ({ service, onClose }) => {
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="name"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Service Name *
               </label>
               <input
                 id="name"
                 type="text"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="category"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 Category *
               </label>
               <select
                 id="category"
                 value={formData.category}
-                onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, category: e.target.value })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 required
               >
-                {SERVICE_CATEGORIES.map(category => (
-                  <option key={category} value={category}>{category}</option>
+                {SERVICE_CATEGORIES.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
                 ))}
               </select>
             </div>
           </div>
 
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
+            <label
+              htmlFor="description"
+              className="block text-sm font-medium text-gray-700 mb-2"
+            >
               Description *
             </label>
             <textarea
               id="description"
               value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              onChange={(e) =>
+                setFormData({ ...formData, description: e.target.value })
+              }
               rows={3}
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               required
@@ -117,7 +134,10 @@ const ServiceModal = ({ service, onClose }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label htmlFor="price" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="price"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 <DollarSign className="w-4 h-4 inline mr-1" />
                 Price *
               </label>
@@ -127,14 +147,22 @@ const ServiceModal = ({ service, onClose }) => {
                 step="0.01"
                 min="0"
                 value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: parseFloat(e.target.value) || 0 })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    price: parseFloat(e.target.value) || 0,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="duration" className="block text-sm font-medium text-gray-700 mb-2">
+              <label
+                htmlFor="duration"
+                className="block text-sm font-medium text-gray-700 mb-2"
+              >
                 <Clock className="w-4 h-4 inline mr-1" />
                 Duration (minutes) *
               </label>
@@ -144,7 +172,12 @@ const ServiceModal = ({ service, onClose }) => {
                 min="15"
                 step="15"
                 value={formData.duration}
-                onChange={(e) => setFormData({ ...formData, duration: parseInt(e.target.value) || 30 })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    duration: parseInt(e.target.value) || 30,
+                  })
+                }
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 required
               />
@@ -197,16 +230,22 @@ const ServiceModal = ({ service, onClose }) => {
               <input
                 type="checkbox"
                 checked={formData.isActive}
-                onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                onChange={(e) =>
+                  setFormData({ ...formData, isActive: e.target.checked })
+                }
                 className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-sm font-medium text-gray-700">Active (visible to customers)</span>
+              <span className="text-sm font-medium text-gray-700">
+                Active (visible to customers)
+              </span>
             </label>
           </div>
 
           <div className="bg-blue-50 rounded-lg p-4">
             <h4 className="font-medium text-blue-900 mb-2">Service Images</h4>
-            <p className="text-sm text-blue-700 mb-3">Add images to showcase your service (feature coming soon)</p>
+            <p className="text-sm text-blue-700 mb-3">
+              Add images to showcase your service (feature coming soon)
+            </p>
             <button
               type="button"
               className="flex items-center space-x-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors"
@@ -230,7 +269,7 @@ const ServiceModal = ({ service, onClose }) => {
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
           >
             <Save className="w-4 h-4" />
-            <span>{service ? 'Update Service' : 'Create Service'}</span>
+            <span>{service ? "Update Service" : "Create Service"}</span>
           </button>
         </div>
       </div>
