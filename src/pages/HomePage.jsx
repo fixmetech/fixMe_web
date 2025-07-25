@@ -8,6 +8,7 @@ import AboutPage from '../components/AboutUs';
 import ContactPage from '../components/ContactUs';
 import NotFoundPage from './NotFountPage';
 import UnauthorizedPage from './UnauthorizedPage';
+import Scrolling from '../components/ScrollingTab';
 
 const HomePage = () => {
   return (
@@ -23,6 +24,7 @@ const HomePage = () => {
           <Route path="/*" element={<NotFoundPage />} />
         </Routes>
       </main>
+      <Scrolling/>
       <Footer />
     </>
   );

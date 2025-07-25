@@ -9,6 +9,7 @@ export default function CalendarPage() {
     serviceName: '',
     customerName: '',
     time: '',
+    duration: '',
     date: '',
   });
 
@@ -16,6 +17,7 @@ export default function CalendarPage() {
     setFormData({
       serviceName: '',
       customerName: '',
+      duration:'',
       time: '',
       date: new Date().toISOString().split('T')[0],
     });
@@ -87,6 +89,31 @@ export default function CalendarPage() {
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                 className="w-full mt-1 p-2 border rounded"
               />
+            </label>
+
+            <label className="block mb-4">
+              Duration
+              <input
+                type="number"
+                value={formData.duration}
+                onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
+                className="w-full mt-1 p-2 border rounded"
+              />
+            </label>
+
+            <label className="block mb-4">
+                Status
+                <select
+                  value={formData.status}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  className="w-full mt-1 p-2 border rounded"
+                >
+                  <option value="">Select status</option>
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="cancelled">Cancelled</option>
+                  <option value="completed">Completed</option>
+                </select>
             </label>
 
             <div className="flex justify-end space-x-2">

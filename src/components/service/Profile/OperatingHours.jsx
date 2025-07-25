@@ -1,5 +1,5 @@
-import React from 'react';
-import { Clock, Save } from 'lucide-react';
+import React, { useState } from 'react';
+import { Clock, Save, X, Pencil, Plus } from 'lucide-react';
 import { BUSINESS_HOURS } from '../../../utils/constant';
 
 const OperatingHours = ({ businessData, setBusinessData }) => {
@@ -12,6 +12,10 @@ const OperatingHours = ({ businessData, setBusinessData }) => {
     { key: 'saturday', label: 'Saturday' },
     { key: 'sunday', label: 'Sunday' }
   ];
+
+  const [showHolidaySection, setShowHolidaySection] = useState(false);
+  const [holidays, setHolidays] = useState([]);
+  const [holidayForm, setHolidayForm] = useState({ date: '', label: '', editIndex: null });
 
   const updateOperatingHours = (day, field, value) => {
     setBusinessData({
@@ -28,11 +32,45 @@ const OperatingHours = ({ businessData, setBusinessData }) => {
 
   const handleSave = () => {
     console.log('Saving operating hours:', businessData.operatingHours);
-    alert('Operating hours saved successfully!');
+    console.log('Special holidays:', holidays);
+    alert('Operating hours and holidays saved successfully!');
+  };
+
+  const getMinSelectableDate = () => {
+    const today = new Date();
+    today.setDate(today.getDate() + 3);
+    return today.toISOString().split('T')[0];
+  }
+
+  const handleAddOrUpdateHoliday = () => {
+    if (!holidayForm.date || !holidayForm.label) return;
+
+    const updatedHolidays = [...holidays];
+    if (holidayForm.editIndex !== null) {
+      updatedHolidays[holidayForm.editIndex] = {
+        date: holidayForm.date,
+        label: holidayForm.label
+      };
+    } else {
+      updatedHolidays.push({ date: holidayForm.date, label: holidayForm.label });
+    }
+    setHolidays(updatedHolidays);
+    setHolidayForm({ date: '', label: '', editIndex: null });
+  };
+
+  const handleEditHoliday = (index) => {
+    const holiday = holidays[index];
+    setHolidayForm({ date: holiday.date, label: holiday.label, editIndex: index });
+  };
+
+  const handleDeleteHoliday = (index) => {
+    const updatedHolidays = holidays.filter((_, i) => i !== index);
+    setHolidays(updatedHolidays);
   };
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center space-x-2">
           <Clock className="w-5 h-5 text-blue-600" />
@@ -47,6 +85,7 @@ const OperatingHours = ({ businessData, setBusinessData }) => {
         </button>
       </div>
 
+      {/* Regular Operating Hours */}
       <div className="space-y-4">
         {days.map((day) => {
           const dayHours = businessData.operatingHours[day.key];
@@ -74,7 +113,7 @@ const OperatingHours = ({ businessData, setBusinessData }) => {
                     <select
                       value={dayHours.openTime}
                       onChange={(e) => updateOperatingHours(day.key, 'openTime', e.target.value)}
-                      className="px-3 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                      className="px-3 py-1 border border-gray-300 rounded text-sm"
                     >
                       {BUSINESS_HOURS.map((time) => (
                         <option key={time} value={time}>
@@ -93,7 +132,7 @@ const OperatingHours = ({ businessData, setBusinessData }) => {
                     <select
                       value={dayHours.closeTime}
                       onChange={(e) => updateOperatingHours(day.key, 'closeTime', e.target.value)}
-                      className="px-3 py-1 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                      className="px-3 py-1 border border-gray-300 rounded text-sm"
                     >
                       {BUSINESS_HOURS.map((time) => (
                         <option key={time} value={time}>
@@ -115,43 +154,69 @@ const OperatingHours = ({ businessData, setBusinessData }) => {
         })}
       </div>
 
+      {/* Holiday Section */}
       <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
         <h4 className="font-medium text-yellow-900 mb-2">Special Hours & Holidays</h4>
-        <p className="text-sm text-yellow-700 mb-3">
-          Set special hours for holidays and special occasions
-        </p>
-        <button className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg text-sm transition-colors">
-          Manage Special Hours
+        <p className="text-sm text-yellow-700 mb-3">Set special hours for holidays and special occasions</p>
+        <button
+          className="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded-lg text-sm"
+          onClick={() => setShowHolidaySection(!showHolidaySection)}
+        >
+          {showHolidaySection ? 'Close Holiday Section' : 'Manage Special Hours'}
         </button>
-      </div>
 
-      <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-        <h4 className="font-medium text-gray-900 mb-2">Appointment Scheduling</h4>
-        <p className="text-sm text-gray-600 mb-3">
-          Configure appointment booking settings and time slots
-        </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Appointment Duration (minutes)
-            </label>
-            <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm" defaultValue="30">
-              <option value="15">15 minutes</option>
-              <option value="30">30 minutes</option>
-              <option value="60">60 minutes</option>
-            </select>
+        {showHolidaySection && (
+          <div className="mt-4 space-y-4">
+            {/* Add/Edit Holiday Form */}
+            <div className="flex flex-col sm:flex-row items-center gap-3">
+              <input
+                type="date"
+                value={holidayForm.date}
+                onChange={(e) => setHolidayForm({ ...holidayForm, date: e.target.value })}
+                className="border border-gray-300 rounded px-3 py-1 text-sm"
+                min={getMinSelectableDate()}
+              />
+              <input
+                type="text"
+                placeholder="Holiday Label"
+                value={holidayForm.label}
+                onChange={(e) => setHolidayForm({ ...holidayForm, label: e.target.value })}
+                className="border border-gray-300 rounded px-3 py-1 text-sm"
+              />
+              <button
+                onClick={handleAddOrUpdateHoliday}
+                className="flex items-center bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm"
+              >
+                <Plus className="w-4 h-4 mr-1" />
+                {holidayForm.editIndex !== null ? 'Update' : 'Add'}
+              </button>
+            </div>
+
+            {/* List of Holidays */}
+            {holidays.length > 0 && (
+              <ul className="space-y-2">
+                {holidays.map((holiday, index) => (
+                  <li
+                    key={index}
+                    className="flex items-center justify-between bg-white border border-gray-200 rounded p-2"
+                  >
+                    <span className="text-sm text-gray-800">
+                      {holiday.date} — {holiday.label}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => handleEditHoliday(index)} className="text-blue-600 hover:underline text-sm">
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button onClick={() => handleDeleteHoliday(index)} className="text-red-600 hover:underline text-sm">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Buffer Time Between Appointments
-            </label>
-            <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm" defaultValue="15">
-              <option value="0">No buffer</option>
-              <option value="15">15 minutes</option>
-              <option value="30">30 minutes</option>
-            </select>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

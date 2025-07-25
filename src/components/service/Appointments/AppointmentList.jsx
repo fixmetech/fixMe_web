@@ -24,8 +24,8 @@ const AppointmentList = () => {
     updateAppointment(appointmentId, { status: newStatus });
   };
 
-  const openModal = (appointment = null) => {
-    setSelectedAppointment(appointment);
+  const openModal = (appointment = null, mode = 'view') => {
+    setSelectedAppointment({ ...appointment, mode});
     setShowModal(true);
   };
 
@@ -43,11 +43,11 @@ const AppointmentList = () => {
             <p className="text-gray-600">Manage and track all customer appointments</p>
           </div>
           <button
-            onClick={() => openModal()}
+            onClick={() => openModal(null, 'add')}
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>New Appointment</span>
+            <span>Add Appointment</span>
           </button>
         </div>
       </div>
@@ -176,7 +176,7 @@ const AppointmentList = () => {
                         </button>
                       )}
                       <button
-                        onClick={() => openModal(appointment)}
+                        onClick={() => openModal(appointment, 'view')}
                         className="text-blue-600 hover:text-blue-700 font-medium"
                       >
                         View
