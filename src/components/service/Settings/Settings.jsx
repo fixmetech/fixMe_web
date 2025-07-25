@@ -47,7 +47,6 @@ const Settings = () => {
     { id: 'services', name: 'Services', icon: Wrench },
     { id: 'notifications', name: 'Notifications', icon: Bell },
     { id: 'contact', name: 'Contact', icon: Mail },
-    { id: 'security', name: 'API Key', icon: Key }
   ];
 
   const handleSettingChange = (category, key, value) => {
@@ -155,23 +154,6 @@ const Settings = () => {
     </div>
   );
 
-  const renderSecuritySettings = () => (
-    <div className="space-y-4">
-      <label className="block font-medium">API Key</label>
-      <div className="relative">
-        <input
-          type={showApiKey ? 'text' : 'password'}
-          value={settings.security.apiKey}
-          readOnly
-          className="input pr-10"
-        />
-        <button onClick={() => setShowApiKey(prev => !prev)} className="absolute right-2 top-2">
-          {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-        </button>
-      </div>
-    </div>
-  );
-
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -198,7 +180,6 @@ const Settings = () => {
         {activeTab === 'services' && renderServiceSettings()}
         {activeTab === 'notifications' && renderNotificationSettings()}
         {activeTab === 'contact' && renderContactSettings()}
-        {activeTab === 'security' && renderSecuritySettings()}
         {saveStatus === 'success' && (
           <div className="mt-4 text-green-600 flex items-center">
             <CheckCircle className="h-4 w-4 mr-2" /> Settings saved successfully!

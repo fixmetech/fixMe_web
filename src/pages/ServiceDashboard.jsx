@@ -29,8 +29,6 @@ const ServiceDashboard = () => {
             <Route path="/appointments" element={<Appointments />} />
             <Route path="/calendar" element={<CalendarPage />} />
             <Route path="/services" element={<Services />} />
-            <Route path="/customers" element={<Customers />} />
-            <Route path="/analytics" element={<Analytics />} />
             <Route path="/profile" element={<BusinessProfile />} />
             <Route path="/settings" element={<Settings />} />
           </Routes>
