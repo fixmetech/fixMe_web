@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Plus, Search, Filter, Calendar, Clock, Phone, Mail } from 'lucide-react';
-import { useAppointments } from '../../../hooks/useAppointments';
+import { useAppointments } from '../../../hooks/useServiceCenterApi';
 import { STATUS_COLORS } from '../../../utils/constant';
 import { formatDate, formatTime } from '../../../utils/helpers';
 import AppointmentModal from './AppointmentModel';

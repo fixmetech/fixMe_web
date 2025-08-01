@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calendar, Clock, DollarSign, Users, TrendingUp, AlertCircle } from 'lucide-react';
-import { useAppointments } from '../../../hooks/useAppointments';
+import { useAppointments } from '../../../hooks/useServiceCenterApi';
 import { isAppointmentToday } from '../../../utils/helpers';
 import StatsCard from './StatsCard';
 import DashboardCard from './DashboardCard';

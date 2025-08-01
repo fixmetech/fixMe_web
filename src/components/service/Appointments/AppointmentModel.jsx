@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Calendar, Clock, User, Phone, Mail, FileText, Save } from 'lucide-react';
-import { useAppointments } from '../../../hooks/useAppointments';
-import { useServices } from '../../../hooks/useService';
+import { useAppointments } from '../../../hooks/useServiceCenterApi';
+import { useServices } from '../../../hooks/useServiceCenterApi';
 import { formatDate, formatTime } from '../../../utils/helpers';
 import { STATUS_COLORS } from '../../../utils/constant';
 

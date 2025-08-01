@@ -9,8 +9,6 @@ import Appointments from '../components/service/Appointments/AppointmentList';
 import CalendarPage from '../components/service/Calendar/CalendarPage';
 import Services from '../components/service/Services/ServiceList';
 import Feedback from '../components/service/Feedback';
-import Customers from '../components/service/Customers/Customers';
-import Analytics from '../components/service/Analyastic/Analystic';
 import BusinessProfile from '../components/service/Profile/Profile';
 import Settings from '../components/service/Settings/Settings';
 
