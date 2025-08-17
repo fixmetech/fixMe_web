@@ -1,31 +1,63 @@
-import React, { useState } from 'react';
-import { Building, MapPin, Phone, Mail, Clock, Save, Camera } from 'lucide-react';
-import { mockServiceCenter } from '../../data/mockData';
+import React, { useEffect, useState } from 'react';
+import { Building, Clock, Camera } from 'lucide-react';
+import { useProfile } from '../../../hooks/useServiceCenterApi';
 import BusinessInfo from './BusinessInfo';
 import OperatingHours from './OperatingHours';
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState('business');
-  const [businessData, setBusinessData] = useState(mockServiceCenter);
+
+  // Use the custom profile hook
+  const { profile: businessData, loading, fetchProfile } = useProfile();
+  const [localBusinessData, setLocalBusinessData] = useState(null); // For editing without immediately updating backend
+
+  // Fetch data on mount
+  useEffect(() => {
+    const loadData = async () => {
+      const result = await fetchProfile();
+      if (result?.success) {
+        setLocalBusinessData(result.data);
+      }
+    };
+    loadData();
+  }, [fetchProfile]);
+
+  if (loading) {
+    return <div className="p-6">Loading...</div>;
+  }
+
+  if (!localBusinessData) {
+    return <div className="p-6">No data available</div>;
+  }
 
   const tabs = [
     { id: 'business', label: 'Business Information', icon: Building },
     { id: 'hours', label: 'Operating Hours', icon: Clock },
-    { id: 'photos', label: 'Photos & Gallery', icon: Camera }
+    { id: 'photos', label: 'Photos & Gallery', icon: Camera },
   ];
 
   const renderTabContent = () => {
     switch (activeTab) {
       case 'business':
-        return <BusinessInfo businessData={businessData} setBusinessData={setBusinessData} />;
+        return (
+          <BusinessInfo
+            businessData={localBusinessData}
+            setBusinessData={setLocalBusinessData}
+          />
+        );
       case 'hours':
-        return <OperatingHours businessData={businessData} setBusinessData={setBusinessData} />;
+        return (
+          <OperatingHours
+            businessData={localBusinessData}
+            setBusinessData={setLocalBusinessData}
+          />
+        );
       case 'photos':
         return (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Business Photos</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-              {businessData.photos.map((photo, index) => (
+              {localBusinessData.photos?.map((photo, index) => (
                 <div key={index} className="relative group">
                   <img
                     src={photo}
