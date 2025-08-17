@@ -32,6 +32,26 @@ const Header = ({ onMenuClick }) => {
     logout();
   };
 
+  const getNotificationIcon = (type) => {
+    switch (type) {
+      case 'complaint': return '⚠️';
+      case 'registration': return '👤';
+      case 'verification': return '📋';
+      case 'probation': return '⏰';
+      default: return '📢';
+    }
+  };
+
+  const getPriorityColor = (priority) => {
+    switch (priority) {
+      case 'urgent': return 'text-red-600 bg-red-50';
+      case 'high': return 'text-orange-600 bg-orange-50';
+      case 'medium': return 'text-yellow-600 bg-yellow-50';
+      case 'low': return 'text-blue-600 bg-blue-50';
+      default: return 'text-gray-600 bg-gray-50';
+    }
+  };
+
   return (
     <header className="bg-white shadow-sm border-b border-gray-200">
       <div className="flex items-center justify-between h-16 px-6">
@@ -82,8 +102,18 @@ const Header = ({ onMenuClick }) => {
                 <div className="max-h-64 overflow-y-auto">
                   {notifications.map((notification) => (
                     <div key={notification.id} className="p-4 border-b border-gray-100 hover:bg-gray-50">
-                      <p className="text-sm text-gray-800">{notification.message}</p>
-                      <p className="text-xs text-gray-500 mt-1">{notification.time}</p>
+                      <div className="flex items-start space-x-3">
+                        <span className="text-lg">{getNotificationIcon(notification.type)}</span>
+                        <div className="flex-1">
+                          <p className="text-sm text-gray-800">{notification.message}</p>
+                          <div className="flex items-center justify-between mt-1">
+                            <p className="text-xs text-gray-500 mt-1">{notification.time}</p>
+                            <span className={`text-xs px-2 py-1 rounded-full ${getPriorityColor(notification.priority)}`}>
+                              {notification.priority}
+                            </span>
+                          </div>
+                        </div>
+                      </div> 
                     </div>
                   ))}
                 </div>
@@ -103,7 +133,7 @@ const Header = ({ onMenuClick }) => {
               className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100"
             >
               <img
-                src={user?.avatar}
+                src="https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop"
                 alt={user?.name}
                 className="h-8 w-8 rounded-full object-cover"
               />
@@ -121,7 +151,7 @@ const Header = ({ onMenuClick }) => {
                 </div>
                 <div className="py-2">
                   <button 
-                    onClick={() => navigate('/admin/profile')}
+                    onClick={() => navigate('/service/profile')}
                     className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
                   >
                     <User className="h-4 w-4 mr-3" />
