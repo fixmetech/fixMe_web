@@ -11,6 +11,7 @@ export const useServiceCenterApi = () => {
   const apiCall = useCallback(async (apiFunction, ...args) => {
     setLoading(true);
     setError(null);
+
     try {
       const result = await apiFunction(...args);
       setLoading(false);
@@ -22,7 +23,12 @@ export const useServiceCenterApi = () => {
     }
   }, []);
 
-  return { loading, error, apiCall, clearError: () => setError(null) };
+  return { 
+    loading, 
+    error, 
+    apiCall, 
+    clearError: () => setError(null) 
+  };
 };
 
 // Authentication hook
@@ -35,6 +41,7 @@ export const useServiceCenterAuth = () => {
     const stored = localStorage.getItem('serviceCenter');
     const id = localStorage.getItem('serviceCenterId');
     const email = localStorage.getItem('serviceCenterEmail');
+
     if (stored && id && email) {
       setServiceCenter(JSON.parse(stored));
       setIsAuthenticated(true);
@@ -44,26 +51,42 @@ export const useServiceCenterAuth = () => {
 
   const login = async (email, password) => {
     const result = await apiCall(serviceCenterApi.login, email, password);
+
     if (result.success) {
-      const { serviceCenter: data, serviceCenterId } = result.data;
+      const { serviceCenter: serviceCenterData, serviceCenterId } = result.data;
+
       localStorage.setItem('serviceCenter', JSON.stringify(data));
       localStorage.setItem('serviceCenterId', serviceCenterId);
       localStorage.setItem('serviceCenterEmail', email);
+
       serviceCenterApi.setAuth(serviceCenterId, email);
-      setServiceCenter(data);
+
+      setServiceCenter(serviceCenterData);
       setIsAuthenticated(true);
     }
+
     return result;
   };
 
   const logout = () => {
-    localStorage.clear();
+    localStorage.removeItem('serviceCenter');
+    localStorage.removeItem('serviceCenterId');
+    localStorage.removeItem('serviceCenterEmail');
+
     setServiceCenter(null);
     setIsAuthenticated(false);
     clearError();
   };
 
-  return { serviceCenter, isAuthenticated, login, logout, loading, error, clearError };
+  return { 
+    serviceCenter, 
+    isAuthenticated, 
+    login, 
+    logout, 
+    loading, 
+    error, 
+    clearError 
+  };
 };
 
 // Dashboard hook
@@ -88,18 +111,25 @@ export const useServices = () => {
   const { loading, error, apiCall } = useServiceCenterApi();
 
   const fetchServices = async () => {
-    const result = await apiCall(serviceCenterApi.getServices);
-    if (result.success) setServices(result.data);
-    return result;
+    try {
+      const result = await apiCall(serviceCenterApi.getServices.bind(serviceCenterApi));
+      console.log(result);
+      if(result.success)
+      {
+        setServices(result.data.data);  // if you want to update state
+      }
+    } catch (err) {
+      console.error("Failed to fetch services:", err);
+    }
   };
 
   const fetchServiceById = async (id) => apiCall(serviceCenterApi.getServiceById, id);
 
-  const addService = async (service) => apiCall(serviceCenterApi.addService, service);
+  const addService = async (service) => apiCall(serviceCenterApi.addService.bind(serviceCenterApi), service);
 
-  const editService = async (id, data) => apiCall(serviceCenterApi.editService, id, data);
+  const editService = async (id, data) => apiCall(serviceCenterApi.editService.bind(serviceCenterApi), id, data);
 
-  const deleteService = async (id) => apiCall(serviceCenterApi.deleteService, id);
+  const deleteService = async (id) => apiCall(serviceCenterApi.deleteService.bind(serviceCenterApi), id);
 
   return { services, loading, error, fetchServices, fetchServiceById, addService, editService, deleteService };
 };

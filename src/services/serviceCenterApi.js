@@ -2,30 +2,45 @@
 const API_BASE_URL = 'http://localhost:3000/api/service_center';
 
 class ServiceCenterApiService {
-  constructor() {
+  
+  constructor() 
+  {
     this.baseURL = API_BASE_URL;
-    this.headers = {
-      'Content-Type': 'application/json',
-    };
-    this.serviceCenterId = localStorage.getItem('serviceCenterId');
+    this.headers = {};
   }
+
+  
+    // Set service center authentication headers
+    setAuth(serviceCenterId, serviceCenterEmail) 
+    {
+      this.headers['serviceCenterId'] = serviceCenterId;
+      this.headers['serviceCenterEmail'] = serviceCenterEmail;
+    }
 
   getBasePath() {
-    return `/${this.serviceCenterId}`;
-  }
-
-  // Set service center authentication headers
-  setAuth(serviceCenterId, serviceCenterEmail) {
-    this.headers['serviceCenterId'] = serviceCenterId;
-    this.headers['serviceCenterEmail'] = serviceCenterEmail;
+    const id = localStorage.getItem('serviceCenterId');
+    if(!id) {
+      throw new Error('Service center ID id missing.Please log in again.');
+    }
+    return `/${id}`;
   }
 
   // Helper method for API requests
   async request(endpoint, options = {}) {
     const url = `${this.baseURL}${endpoint}`;
+
+    const isFormData = options.body instanceof FormData;
+    const defaultHeaders = isFormData
+    ? this.headers
+    : { 'Content-Type': 'application/json', ...this.headers };
+
+
     const config = {
-      headers: this.headers,
       ...options,
+      headers: {
+        ...defaultHeaders,
+        ...(options.headers || {}) // Allow overriding
+      }
     };
 
     try {
@@ -68,27 +83,27 @@ class ServiceCenterApiService {
 
   // Appointments
   async getAppointments() {
-    return this.request(`${this.getBasePath()}/appointments`);
+    return this.request(`${this.getBasePath()}/appointment`);
   }
 
   async updateAppointment(id, appointmentData) {
-    return this.request(`${this.getBasePath()}/appointments/${id}`, {
+    return this.request(`${this.getBasePath()}/appointment/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(appointmentData),
     });
   }
 
   async deleteAppointment(id) {
-    return this.request(`${this.getBasePath()}/appointments/${id}`, {
+    return this.request(`${this.getBasePath()}/appointment/${id}`, {
       method: 'DELETE' });
   }
 
   async getAppointmentById(id) {
-    return this.request(`${this.getBasePath()}/appointments/${id}`);
+    return this.request(`${this.getBasePath()}/appointment/${id}`);
   }
 
   async addAppointment(appointmentData) {
-    return this.request(`${this.getBasePath()}/appointments`, {
+    return this.request(`${this.getBasePath()}/appointment`, {
       method: 'POST',
       body: JSON.stringify(appointmentData),
     });
@@ -96,86 +111,165 @@ class ServiceCenterApiService {
 
   // Calendar Tasks
   async addTask(taskData) {
-    return this.request(`${this.getBasePath()}/calendar/tasks`, {
+    return this.request(`${this.getBasePath()}/calendar/task`, {
       method: 'POST',
       body: JSON.stringify(taskData),
     });
   }
 
   async deleteTask(id) {
-    return this.request(`${this.getBasePath()}/calendar/tasks/${id}`, {
+    return this.request(`${this.getBasePath()}/calendar/task/${id}`, {
       method: 'DELETE',
     });
   }
 
   async editTask(id, taskData) {
-    return this.request(`${this.getBasePath()}/calendar/tasks/${id}`, {
+    return this.request(`${this.getBasePath()}/calendar/task/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(taskData),
     });
   }
 
   async getTasks() {
-    return this.request(`${this.getBasePath()}/calendar/tasks`);
+    return this.request(`${this.getBasePath()}/calendar/task`);
   }
 
   // Services
-  async addService(serviceData) {
-    return this.request(`${this.getBasePath()}/services`, {
+  // async addService(serviceData) {
+  //   const formData = new FormData();
+  //   // console.log(localStorage.getItem('serviceCenterId'));
+   
+
+  //   for (const key in serviceData) {
+  //     if(key === "images" && serviceData.images.length > 0) {
+  //       if(serviceData.images[0] instanceof File) {
+  //         formData.append("image", serviceData.images[0]);
+  //       }
+  //     } else if (Array.isArray(serviceData[key])) {
+  //       formData.append(key, JSON.stringify(serviceData[key]));
+  //     } else {
+  //       formData.append(key, serviceData[key]);
+  //     }
+
+  //     console.log(formData);
+  //     // console.log(getBasePath());
+  //   }
+  //   return this.request(`http://localhost:3000/api/service_center/fHwk2Vs5ChZpPYFR6FMUUSUTMu42/service`, {
+  //     method: 'POST',
+  //     body: formData,
+  //     header : { ...this.headers, 'Content-Type': undefined }
+  //   });
+    
+  // }
+
+  async addService(serviceData) {  
+    const payload = {
+      servicecenterid: localStorage.getItem("serviceCenterId"),
+      serviceName: serviceData.serviceName,
+      description: serviceData.description,
+      price: serviceData.price,
+      duration: serviceData.duration,
+      serviceCategory: serviceData.serviceCategory,
+      tags: serviceData.tags || [],
+      image: serviceData.image // Can be a URL string
+    };
+  
+    console.log("Sending payload:", payload);
+  
+    return this.request(`${this.getBasePath()}/service`, {
       method: 'POST',
-      body: JSON.stringify(serviceData),
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.headers
+      },
+      body: JSON.stringify(payload)
     });
   }
+  
 
   async editService(id, serviceData) {
-    return this.request(`${this.getBasePath()}/services/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify(serviceData),
-    });
+    console.log("sirviceid", id);
+    const serviceCenterId = localStorage.getItem("serviceCenterId");
+  
+    const hasNewImage = serviceData.images?.[0] instanceof File;
+  
+    if (hasNewImage) {
+      const formData = new FormData();
+      formData.append("serviceName", serviceData.serviceName);
+      formData.append("servicecenterid", serviceCenterId);
+      formData.append("description", serviceData.description);
+      formData.append("price", serviceData.price);
+      formData.append("duration", serviceData.duration);
+      formData.append("serviceCategory", serviceData.serviceCategory);
+      formData.append("tags", JSON.stringify(serviceData.tags));
+      formData.append("image", serviceData.images[0]);
+  
+      return this.request(`${this.getBasePath()}/service/${id}`, {
+        method: "PATCH",
+        body: formData,
+      });
+    } else {
+      // JSON payload must also include servicecenterid
+      const payload = {
+        ...serviceData,
+        servicecenterid: serviceCenterId,
+      };
+      delete payload.images; // remove images array
+  
+      return this.request(`${this.getBasePath()}/service/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+        headers: {
+          "Content-Type": "application/json",
+          ...this.headers,
+        },
+      });
+    }
   }
-
+  
+  
   async getServices() {
-    return this.request(`${this.getBasePath()}/services`);
+    return this.request(`${this.getBasePath()}/service`);
   }
 
   async getServiceById(id) {
-    return this.request(`${this.getBasePath()}/services/${id}`);
+    return this.request(`${this.getBasePath()}/service/${id}`);
   }
 
   async deleteService(id) {
-    return this.request(`${this.getBasePath()}/services/${id}`, {
+    return this.request(`${this.getBasePath()}/service/${id}`, {
       method: 'DELETE',
     });
   }
 
   // Feedback
   async getFeedbacks() {
-    return this.request(`${this.getBasePath()}/feedbacks`);
+    return this.request(`${this.getBasePath()}/feedback`);
   }
 
   async replyFeedback(id, reply) {
-    return this.request(`${this.getBasePath()}/feedbacks/${id}/reply`, {
+    return this.request(`${this.getBasePath()}/feedback/${id}/reply`, {
       method: 'POST',
       body: JSON.stringify({ reply }),
     });
   }
 
   async editReply(id, reply) {
-    return this.request(`${this.getBasePath()}/feedbacks/${id}/reply`, {
+    return this.request(`${this.getBasePath()}/feedback/${id}/reply`, {
       method: 'PATCH',
       body: JSON.stringify({ reply }),
     });
   }
 
   async deleteFeedback(id) {
-    return this.request(`${this.getBasePath()}/feedbacks/${id}`, {
+    return this.request(`${this.getBasePath()}/feedback/${id}`, {
       method: 'DELETE',
     });
   }
 
   // Notifications
   async getNotifications() {
-    return this.request(`${this.getBasePath()}/notifications`);
+    return this.request(`${this.getBasePath()}/notification`);
   }
 
   // Profile
@@ -192,11 +286,11 @@ class ServiceCenterApiService {
 
   // Settings
   async getSettings() {
-    return this.request(`${this.getBasePath()}/settings`);
+    return this.request(`${this.getBasePath()}/setting`);
   }
 
   async updateSettings(settingsData) {
-    return this.request(`${this.getBasePath()}/settings`, {
+    return this.request(`${this.getBasePath()}/setting`, {
       method: 'PATCH',
       body: JSON.stringify(settingsData),
     });
@@ -205,34 +299,5 @@ class ServiceCenterApiService {
 
 // Create and export a singleton instance
 const serviceCenterApi = new ServiceCenterApiService();
-export default serviceCenterApi;
 
-// Export individual methods for easier imports
-export const {
-  login,
-  register,
-  getDashboardData,
-  getAppointments,
-  updateAppointment,
-  deleteAppointment,
-  getAppointmentById,
-  addAppointment,
-  addTask,
-  deleteTask,
-  editTask,
-  getTasks,
-  addService,
-  editService,
-  getServices,
-  getServiceById,
-  deleteService,
-  getFeedbacks,
-  replyFeedback,
-  editReply,
-  deleteFeedback,
-  getNotifications,
-  getProfile,
-  editProfile,
-  getSettings,
-  updateSettings,
-} = serviceCenterApi;
+export default serviceCenterApi;
