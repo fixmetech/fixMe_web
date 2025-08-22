@@ -1,18 +1,72 @@
-import React, { useState } from 'react';
-import { Plus, Search, Filter, Calendar, Clock, Phone, Mail } from 'lucide-react';
-import { useAppointments } from '../../../hooks/useServiceCenterApi';
+import React, { useEffect, useState } from 'react';
+import { Plus, Search, Filter, Calendar, Clock, Phone, Mail, Trash2, Pencil } from 'lucide-react';
+import { useAppointments, useServices } from '../../../hooks/useServiceCenterApi';
 import { STATUS_COLORS } from '../../../utils/constant';
 import { formatDate, formatTime } from '../../../utils/helpers';
 import AppointmentModal from './AppointmentModel';
 
 const AppointmentList = () => {
-  const { appointments, updateAppointment } = useAppointments();
+  const { appointments, editAppointment, fetchAppointments, deleteAppointment } = useAppointments();
+  const { fetchServiceById, service } = useServices();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [showModal, setShowModal] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
+  const [localAppointments, setLocalAppointments] = useState([]);
 
-  const filteredAppointments = appointments.filter((appointment) => {
+  useEffect(() => {
+    const loadAppointmentsWithServices = async () => {
+      try {
+        const response = await fetchAppointments();
+        console.log("Appointments fetched:", response);
+  
+        // get the actual appointments array
+        const appointmentsArray = response?.data?.data || [];
+  
+        const appointmentsWithServices = await Promise.all(
+          appointmentsArray.map(async (appt) => {
+            try {
+              const result = await fetchServiceById(appt.serviceid);
+
+              let normalizedDate = null;
+
+              if (appt.date?.toDate) {
+                normalizedDate = appt.date.toDate(); // Firestore Timestamp
+              } 
+              else if (typeof appt.date === "string") 
+              {
+                 const cleaned = appt.date.replace(" at",  "");
+                 
+                const parsed = new Date(cleaned);
+                normalizedDate = isNaN(parsed) ? null : parsed;
+              }
+
+              if (result?.success) {
+                return {
+                  ...appt,
+                  date: normalizedDate,
+                  serviceName: result.data.data.serviceName,
+                  duration: result.data.data.duration,
+                  price: result.data.data.price,
+                };
+              }
+            } catch (err) {
+              console.error("Error fetching service for appointment:", err);
+            }
+            return appt; // fallback
+          })
+        );
+  
+        setLocalAppointments(appointmentsWithServices);
+      } catch (error) {
+        console.error("Error loading appointments:", error);
+      }
+    };
+  
+    loadAppointmentsWithServices();
+  }, []);
+  
+  const filteredAppointments = localAppointments.filter((appointment) => {
     const matchesSearch =
       appointment.customerName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       appointment.serviceName.toLowerCase().includes(searchTerm.toLowerCase());
@@ -20,11 +74,7 @@ const AppointmentList = () => {
     return matchesSearch && matchesStatus;
   });
 
-  const handleStatusUpdate = (appointmentId, newStatus) => {
-    updateAppointment(appointmentId, { status: newStatus });
-  };
-
-  const openModal = (appointment = null, mode = 'view') => {
+  const openModal = (appointment = null, mode = 'edit') => {
     setSelectedAppointment({ ...appointment, mode});
     setShowModal(true);
   };
@@ -32,6 +82,21 @@ const AppointmentList = () => {
   const closeModal = () => {
     setSelectedAppointment(null);
     setShowModal(false);
+  };
+
+  const handleDelete = async (appointmentId) => {
+    if (window.confirm('Are you sure you want to delete this appointment?')) {
+      const result = await deleteAppointment(appointmentId);
+      console.log('delte',result);
+      if (result.success) 
+      {
+        await fetchAppointments(); // refresh appointments
+      } 
+        else 
+      {
+        alert('Failed to delete appointment: ' + result.error);
+      }
+    }
   };
 
   return (
@@ -75,10 +140,10 @@ const AppointmentList = () => {
                   className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent appearance-none bg-white"
                 >
                   <option value="all">All Status</option>
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
                 </select>
               </div>
             </div>
@@ -117,11 +182,11 @@ const AppointmentList = () => {
                       <div className="text-sm text-gray-500 flex items-center space-x-4">
                         <span className="flex items-center">
                           <Phone className="w-3 h-3 mr-1" />
-                          {appointment.customerPhone}
+                          {appointment.phoneNumber}
                         </span>
                         <span className="flex items-center">
                           <Mail className="w-3 h-3 mr-1" />
-                          {appointment.customerEmail}
+                          {appointment.email}
                         </span>
                       </div>
                     </div>
@@ -132,6 +197,9 @@ const AppointmentList = () => {
                     </div>
                     <div className="text-sm text-gray-500">
                       {appointment.duration} minutes
+                    </div>
+                    <div className="text-sm text-gray-500">
+                     Rs. {appointment.price} 
                     </div>
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -151,35 +219,19 @@ const AppointmentList = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                     <div className="flex space-x-2">
-                      {appointment.status === 'pending' && (
-                        <>
-                          <button
-                            onClick={() => handleStatusUpdate(appointment.id, 'confirmed')}
-                            className="text-green-600 hover:text-green-700 font-medium"
-                          >
-                            Accept
-                          </button>
-                          <button
-                            onClick={() => handleStatusUpdate(appointment.id, 'cancelled')}
-                            className="text-red-600 hover:text-red-700 font-medium"
-                          >
-                            Decline
-                          </button>
-                        </>
-                      )}
-                      {appointment.status === 'confirmed' && (
-                        <button
-                          onClick={() => handleStatusUpdate(appointment.id, 'completed')}
-                          className="text-blue-600 hover:text-blue-700 font-medium"
-                        >
-                          Complete
-                        </button>
-                      )}
                       <button
-                        onClick={() => openModal(appointment, 'view')}
+                        onClick={() => openModal(appointment, 'edit')}
                         className="text-blue-600 hover:text-blue-700 font-medium"
+                        title='Edit'
                       >
-                        View
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => handleDelete(appointment.id)}
+                        className="text-red-600 hover:text-red-700"
+                        title='Delete'
+                      >
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                   </td>
