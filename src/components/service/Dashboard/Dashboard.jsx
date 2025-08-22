@@ -14,7 +14,7 @@ const Dashboard = () => {
 
   const stats = [
     {
-      title: "Today's Appointments",
+      title: "Total Appointments",
       value: todayAppointments.length.toString(),
       icon: Calendar,
       color: 'bg-blue-500',
