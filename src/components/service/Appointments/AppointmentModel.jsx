@@ -1,267 +1,313 @@
-import React, { useState } from 'react';
-import { X, Calendar, Clock, User, Phone, Mail, FileText, Save } from 'lucide-react';
-import { useAppointments } from '../../../hooks/useServiceCenterApi';
-import { useServices } from '../../../hooks/useServiceCenterApi';
-import { formatDate, formatTime } from '../../../utils/helpers';
-import { STATUS_COLORS } from '../../../utils/constant';
+import React, { useState, useEffect } from 'react';
+import { nanoid } from 'nanoid';
+import { X, Save } from 'lucide-react';
+import { useAppointments, useServices } from '../../../hooks/useServiceCenterApi';
+import { formatDate } from '../../../utils/helpers';
+import CommonPopup from '../../CommonPopUp';
 
 const AppointmentModel = ({ appointment, onClose }) => {
   const isAddMode = appointment?.mode === 'add';
-  const { updateAppointment, createAppointment } = useAppointments();
-  const { services } = useServices();
 
-  const [customerName, setCustomerName] = useState(appointment?.customerName || '');
-  const [customerEmail, setCustomerEmail] = useState(appointment?.customerEmail || '');
-  const [customerPhone, setCustomerPhone] = useState(appointment?.customerPhone || '');
+  const { editAppointment, addAppointment, oldCustomers, fetchOldCustomers } = useAppointments();
+  const { services, fetchServices } = useServices();
+
+  useEffect(() => {
+    if (isAddMode) {
+      fetchOldCustomers();
+    }
+    fetchServices();
+  }, []);
+
+  // popup messages
+  const [popup, setPopup] = useState({ message: "", type: "error" });
+
+  // Customer type (only used in add mode)
+  const [customerType, setCustomerType] = useState('');
+  const [selectedCustomer, setSelectedCustomer] = useState('');
+
+  // customer fields
+  const [firstName, setFirstName] = useState(
+    isAddMode ? '' : appointment?.customerName?.split(' ')[0] || ''
+  );
+  const [lastName, setLastName] = useState(
+    isAddMode ? '' : appointment?.customerName?.split(' ')[1] || ''
+  );
+  const [customerEmail, setCustomerEmail] = useState(
+    isAddMode ? '' : appointment?.email || ''
+  );
+  const [customerPhone, setCustomerPhone] = useState(
+    isAddMode ? '' : appointment?.phoneNumber || ''
+  );
+
+  // appointment fields
   const [serviceName, setServiceName] = useState(appointment?.serviceName || '');
   const [duration, setDuration] = useState(appointment?.duration || '');
   const [date, setDate] = useState(appointment?.date || '');
   const [time, setTime] = useState(appointment?.time || '');
-  const [status, setStatus] = useState(appointment?.status || 'pending');
+  const [status, setStatus] = useState(appointment?.status || 'Pending');
   const [notes, setNotes] = useState(appointment?.notes || '');
+  const [serviceId, setServiceId] = useState(appointment?.serviceid || '');
 
-  const handleSave = () => {
+  // handle service selection
+  const handleServiceChange = (e) => {
+    const selected = services.find((s) => s.serviceName === e.target.value);
+    if (selected) {
+      setServiceName(selected.serviceName);
+      setDuration(selected.duration);
+      setServiceId(selected.id);
+    }
+  };
+
+  // handle save
+  const handleSave = async () => {
+    let customerData = {};
+
+    if (isAddMode && customerType === 'old') {
+      const oldCustomer = oldCustomers.find((c) => c.id === selectedCustomer);
+      if (!oldCustomer) {
+        setPopup({ message: "Please select a customer!", type: "error" });
+        return;
+      }
+      customerData = {
+        customerName: oldCustomer.customerName,
+        email: oldCustomer.email,
+        phoneNumber: oldCustomer.phoneNumber,
+        userid: oldCustomer.id,
+      };
+    } else {
+      if (!firstName || !lastName || !customerEmail || !customerPhone) {
+        setPopup({ message: "Please fill in all customer fields", type: "error" });
+        return;
+      }
+      const userId = isAddMode ? nanoid(20) : appointment.userid;
+
+      customerData = {
+        customerName: `${firstName} ${lastName}`,
+        email: customerEmail,
+        phoneNumber: customerPhone,
+        userid: userId,
+      };
+    }
+
     const appointmentData = {
-      customerName,
-      customerEmail,
-      customerPhone,
+      ...customerData,
       serviceName,
-      duration,
+      serviceid: serviceId,
+      duration: Number(duration),
       date,
       time,
       status,
       notes,
     };
 
-    if (isAddMode) {
-      createAppointment(appointmentData);
-    } else {
-      updateAppointment(appointment.id, { notes, status });
+    try {
+      if (isAddMode) {
+        const result = await addAppointment(appointmentData);
+        if (result.success) {
+          setPopup({ message: "Appointment created successfully!", type: "success" });
+        } else {
+          setPopup({ message: "Failed to create appointment!", type: "error" });
+        }
+      } else {
+        const result = await editAppointment(appointment.id, appointmentData);
+        if (result.success) {
+          setPopup({ message: "Appointment updated successfully!", type: "success" });
+        } else {
+          setPopup({ message: "Failed to update appointment!", type: "error" });
+        }
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+      setPopup({ message: "Something went wrong!", type: "error" });
     }
+
     onClose();
   };
 
   if (!appointment) return null;
 
   return (
-    <div className="fixed inset-0 backdrop-blur-sm  flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="flex justify-between items-center p-6 border-b border-gray-200">
-          <h2 className="text-2xl font-bold text-gray-900">
-            {isAddMode ? 'Add New Appointment' : 'Appointment Details'}
+        <CommonPopup
+          message={popup.message}
+          type={popup.type}
+          onClose={() => setPopup({ message: "", type: "" })}
+        />
+
+        {/* Header */}
+        <div className="flex justify-between items-center px-6 py-4 border-b">
+          <h2 className="text-xl font-semibold">
+            {isAddMode ? 'Add Appointment' : 'Edit Appointment'}
           </h2>
-          <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
-          >
-            <X className="w-6 h-6" />
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X size={20} />
           </button>
         </div>
 
+        {/* Body */}
         <div className="p-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-4">
-              {/* Customer Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Customer Name
-                </label>
-                {isAddMode ? (
-                  <input
-                    type="text"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg"
-                    placeholder="Customer Name"
-                  />
-                ) : (
-                  <p className="text-lg font-semibold text-gray-900">{customerName}</p>
-                )}
-              </div>
-
-              {/* Phone & Email */}
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Phone
-                  </label>
-                  {isAddMode ? (
-                    <input
-                      type="tel"
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                      placeholder="Phone Number"
-                    />
-                  ) : (
-                    <span className="text-gray-600">{customerPhone}</span>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email
-                  </label>
-                  {isAddMode ? (
-                    <input
-                      type="email"
-                      value={customerEmail}
-                      onChange={(e) => setCustomerEmail(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                      placeholder="Email"
-                    />
-                  ) : (
-                    <span className="text-gray-600">{customerEmail}</span>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {/* Service Name */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Service
-                </label>
-                {isAddMode ? (
-                  <select
-                    value={serviceName}
-                    onChange={(e) => setServiceName(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg"
-                  >
-                    <option value="">Select a Service</option>
-                    {services.map((service) => (
-                      <option key={service.id} value={service.name}>
-                        {service.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <p className="text-lg font-semibold text-gray-900">{serviceName}</p>
-                )}
-              </div>
-
-              {/* Date & Time */}
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Date
-                  </label>
-                  {isAddMode ? (
-                    <input
-                      type="date"
-                      value={date}
-                      onChange={(e) => setDate(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  ) : (
-                    <span className="text-gray-600">{formatDate(date)}</span>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Time
-                  </label>
-                  {isAddMode ? (
-                    <input
-                      type="time"
-                      value={time}
-                      onChange={(e) => setTime(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                    />
-                  ) : (
-                    <span className="text-gray-600">{formatTime(time)}</span>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Duration (mins)
-                  </label>
-                  {isAddMode ? (
-                    <input
-                      type="number"
-                      value={duration}
-                      onChange={(e) => setDuration(e.target.value)}
-                      className="w-full px-3 py-2 border rounded-lg"
-                      placeholder="30"
-                    />
-                  ) : (
-                    <span className="text-gray-600">{duration} minutes</span>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Status */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Add Mode: Customer Type */}
+          {isAddMode && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Status
+                Customer Type
               </label>
               <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                value={customerType}
+                onChange={(e) => setCustomerType(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg"
               >
-                <option value="pending">Pending</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="">Select Type</option>
+                <option value="old">Existing Customer</option>
+                <option value="new">New Customer</option>
               </select>
             </div>
+          )}
 
-            {!isAddMode && (
-              <div className="flex items-end">
-                <div className="w-full">
-                  <p className="text-sm font-medium text-gray-700 mb-1">Current Status</p>
-                  <span className={`inline-flex px-3 py-1 text-sm font-medium rounded-full border ${STATUS_COLORS[appointment.status]}`}>
-                    {appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
-                  </span>
-                </div>
+          {/* Add Mode: Old Customer */}
+          {isAddMode && customerType === 'old' && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Select Customer
+              </label>
+              <select
+                value={selectedCustomer}
+                onChange={(e) => setSelectedCustomer(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg"
+              >
+                <option value="">Choose a customer</option>
+                {oldCustomers?.customers?.length > 0 ? (
+                  oldCustomers.customers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.customerName} - {c.phoneNumber} - {c.email}
+                    </option>
+                  ))
+                ) : (
+                  <option value="">No customers found</option>
+                )}
+              </select>
+            </div>
+          )}
+
+          {/* Add Mode: New Customer  OR  Edit Mode: Always show customer fields */}
+          {((isAddMode && customerType === 'new') || !isAddMode) && (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm">First Name</label>
+                <input
+                  type="text"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-lg"
+                />
               </div>
-            )}
-          </div>
-
-          {/* Notes */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Notes & Updates
-            </label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg"
-              placeholder="Add notes or updates..."
-            />
-          </div>
-
-          {/* History */}
-          {!isAddMode && (
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h4 className="font-medium text-gray-900 mb-2">Appointment History</h4>
-              <div className="text-sm text-gray-600 space-y-1">
-                <p>Created: {formatDate(appointment.createdAt, 'MMM dd, yyyy - h:mm a')}</p>
-                <p>Last Updated: {formatDate(appointment.updatedAt, 'MMM dd, yyyy - h:mm a')}</p>
+              <div>
+                <label className="block text-sm">Last Name</label>
+                <input
+                  type="text"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-sm">Email</label>
+                <input
+                  type="email"
+                  value={customerEmail}
+                  onChange={(e) => setCustomerEmail(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-lg"
+                />
+              </div>
+              <div>
+                <label className="block text-sm">Phone</label>
+                <input
+                  type="text"
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-lg"
+                />
               </div>
             </div>
           )}
+
+          {/* Appointment Details */}
+          <div>
+            <label className="block text-sm font-medium">Service</label>
+            <select
+              value={serviceName}
+              onChange={handleServiceChange}
+              className="w-full px-3 py-2 border rounded-lg"
+            >
+              <option value="">Select Service</option>
+              {services.map((s) => (
+                <option key={s.id} value={s.serviceName}>
+                  {s.serviceName} ({s.duration} mins)
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm">Date</label>
+              <input
+                type="date"
+                value={date ? formatDate(date, 'yyyy-MM-dd') : ''}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg"
+              />
+            </div>
+            <div>
+              <label className="block text-sm">Time</label>
+              <input
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+                className="w-full px-3 py-2 border rounded-lg"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm">Status</label>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="w-full px-3 py-2 border rounded-lg"
+            >
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm">Notes</label>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="w-full px-3 py-2 border rounded-lg"
+              rows="3"
+            />
+          </div>
         </div>
 
-        {/* Footer buttons */}
-        <div className="flex justify-end space-x-3 p-6 border-t border-gray-200">
+        {/* Footer */}
+        <div className="flex justify-end gap-3 px-6 py-4 border-t">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            className="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50"
           >
             Cancel
           </button>
           <button
             onClick={handleSave}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center space-x-2"
+            className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-2"
           >
-            <Save className="w-4 h-4" />
-            <span>{isAddMode ? 'Add Appointment' : 'Save Changes'}</span>
+            <Save size={16} /> Save
           </button>
         </div>
       </div>
