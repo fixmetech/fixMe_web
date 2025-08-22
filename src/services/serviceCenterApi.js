@@ -86,12 +86,27 @@ class ServiceCenterApiService {
     return this.request(`${this.getBasePath()}/appointment`);
   }
 
-  async updateAppointment(id, appointmentData) {
+  async editAppointment(id, appointmentData) {
+    const serviceCenterId = localStorage.getItem("serviceCenterId");
+    
+    console.log(serviceCenterId);
+    console.log(id);
+
+    const payload = {
+      ...appointmentData,
+      servicecenterid: serviceCenterId, 
+    };
+  
     return this.request(`${this.getBasePath()}/appointment/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify(appointmentData),
+      body: JSON.stringify(payload),
+      headers: {
+        "Content-Type": "application/json",
+        ...this.headers,
+      },
     });
   }
+  
 
   async deleteAppointment(id) {
     return this.request(`${this.getBasePath()}/appointment/${id}`, {
@@ -103,10 +118,18 @@ class ServiceCenterApiService {
   }
 
   async addAppointment(appointmentData) {
+    const appointmentDetails = {
+      ...appointmentData,
+      servicecenterid : localStorage.getItem("serviceCenterId"),
+    }
     return this.request(`${this.getBasePath()}/appointment`, {
       method: 'POST',
-      body: JSON.stringify(appointmentData),
+      body: JSON.stringify(appointmentDetails),
     });
+  }
+
+  async getCustomers() {
+    return this.request(`${this.getBasePath()}/oldcustomers`);
   }
 
   // Calendar Tasks
@@ -188,7 +211,7 @@ class ServiceCenterApiService {
   
 
   async editService(id, serviceData) {
-    console.log("sirviceid", id);
+    // console.log("sirviceid", id);
     const serviceCenterId = localStorage.getItem("serviceCenterId");
   
     const hasNewImage = serviceData.images?.[0] instanceof File;

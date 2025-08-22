@@ -123,7 +123,23 @@ export const useServices = () => {
     }
   };
 
-  const fetchServiceById = async (id) => apiCall(serviceCenterApi.getServiceById, id);
+  const fetchServiceById = async (id) => {
+    if(!id) {
+      console.log("Missing serviceId");
+      return null;
+    }
+    try {
+      const result = await apiCall(serviceCenterApi.getServiceById.bind(serviceCenterApi), id);
+      console.log(result);
+      if(result.success)
+      {
+        // setService(result.data.data);
+        return result;
+      } 
+    } catch (err) {
+      console.error("Failed to fetch service: ", err);
+    }
+  };
 
   const addService = async (service) => apiCall(serviceCenterApi.addService.bind(serviceCenterApi), service);
 
@@ -158,8 +174,14 @@ export const useProfile = () => {
   const { loading, error, apiCall } = useServiceCenterApi();
 
   const fetchProfile = async () => {
-    const result = await apiCall(serviceCenterApi.getProfile);
-    if (result.success) setProfile(result.data);
+    const result = await apiCall(serviceCenterApi.getProfile.bind(serviceCenterApi));
+
+    if (result.success)
+    {
+      setProfile(result.data);
+      return { success: true, data: result.data };
+    }
+
     return result;
   };
 
@@ -171,19 +193,29 @@ export const useProfile = () => {
 // Appointment management hook
 export const useAppointments = () => {
   const [appointments, setAppointments] = useState([]);
+  const [oldCustomers, setOldCustomers] = useState([]);
   const { loading, error, apiCall } = useServiceCenterApi();
 
   const fetchAppointments = async () => {
-    const result = await apiCall(serviceCenterApi.getAppointments);
-    if (result.success) setAppointments(result.data);
+    const result = await apiCall(serviceCenterApi.getAppointments.bind(serviceCenterApi));
+    console.log('hh',result);
+    if (result.success) setAppointments(result.data.data);
     return result;
   };
 
-  const addAppointment = async (appointment) => apiCall(serviceCenterApi.addAppointment, appointment);
-  const editAppointment = async (id, appointment) => apiCall(serviceCenterApi.editAppointment, id, appointment);
-  const deleteAppointment = async (id) => apiCall(serviceCenterApi.deleteAppointment, id);
+  const fetchOldCustomers = async () => {
+    const result = await apiCall(serviceCenterApi.getCustomers.bind(serviceCenterApi));
+    console.log(result);
+    if(result.success) {
+      setOldCustomers(result.data);
+    }
+  }
 
-  return { appointments, loading, error, fetchAppointments, addAppointment, editAppointment, deleteAppointment };
+  const addAppointment = async (appointment) => apiCall(serviceCenterApi.addAppointment.bind(serviceCenterApi), appointment);
+  const editAppointment = async (id, appointment) => apiCall(serviceCenterApi.editAppointment.bind(serviceCenterApi), id, appointment);
+  const deleteAppointment = async (id) => apiCall(serviceCenterApi.deleteAppointment.bind(serviceCenterApi), id);
+
+  return { appointments,oldCustomers, loading, error, fetchAppointments, addAppointment, editAppointment, deleteAppointment,  fetchOldCustomers};
 };
 
 // Notification management hook
