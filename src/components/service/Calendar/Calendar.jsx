@@ -62,14 +62,16 @@ const Calendar = ({ appointments, onEdit, onDelete }) => {
                   <div className="text-gray-600 truncate">{appointment.customerName}</div>
                   <div className="text-gray-500 truncate">{appointment.serviceName}</div>
 
-                  <div className="absolute top-1 right-1 flex space-x-1">
-                    <button onClick={() => onEdit(appointment)} className="p-1 hover:bg-gray-100 rounded">
-                      <Edit className="w-3 h-3 text-blue-500" />
-                    </button>
-                    <button onClick={() => onDelete(appointment.id)} className="p-1 hover:bg-gray-100 rounded">
-                      <Trash2 className="w-3 h-3 text-red-500" />
-                    </button>
-                  </div>
+                  {appointment.type === "task" && (
+                      <div className="absolute top-1 right-1 flex space-x-1">
+                        <button onClick={() => onEdit(appointment)} className="p-1 hover:bg-gray-100 rounded">
+                          <Edit className="w-3 h-3 text-blue-500" />
+                        </button>
+                        <button onClick={() => onDelete(appointment.id)} className="p-1 hover:bg-gray-100 rounded">
+                          <Trash2 className="w-3 h-3 text-red-500" />
+                        </button>
+                      </div>
+                    )}
                 </div>
               );
             })}
@@ -108,6 +110,21 @@ const Calendar = ({ appointments, onEdit, onDelete }) => {
         </div>
         <div className="grid grid-cols-7">{renderCalendarDays()}</div>
       </div>
+
+      {/* Status Legend */}
+      {/* Status Legend */}
+      <div className="mt-6 bg-white rounded-xl shadow-sm border p-4">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Guide</h3>
+        <div className="flex flex-wrap gap-4">
+          {Object.entries(STATUS_COLORS).map(([status, colors]) => (
+            <div key={status} className="flex items-center space-x-2">
+              <div className={`w-3 h-3 rounded-full ${colors.bg} border ${colors.border}`}></div>
+              <span className={`text-sm ${colors.text}`}>{status.charAt(0).toUpperCase() + status.slice(1)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
     </div>
   );
 };

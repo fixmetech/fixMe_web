@@ -7,7 +7,7 @@ export default function CalendarPage() {
   const [showModal, setShowModal] = useState(false);
 
   //hooks
-  const { tasks, fetchTasks, addTask } = useCalendar();
+  const { tasks, fetchTasks, addTask, editTask , deleteTask} = useCalendar();
   const { services, fetchServices } = useServices();
   const { fetchAppointments } = useAppointments();
 
@@ -98,35 +98,92 @@ export default function CalendarPage() {
     setShowModal(true);
   };
 
-  const handleSave = async () => {
-    // Validate required fields first
-    if (!formData.serviceName || !formData.customerName || !formData.date || !formData.time) {
-      alert("Please fill all required fields");
-      return;
+  // Edit a task
+const handleEdit = (task) => {
+  setFormData({
+    serviceName: task.serviceName,
+    customerName: task.customerName,
+    time: task.time,
+    duration: task.duration,
+    date: task.date,
+    status: task.status,
+    id: task.id
+  });
+  setShowModal(true); // open modal for editing
+};
+
+// Delete a task
+const handleDelete = async (id) => {
+  if (!window.confirm("Are you sure you want to delete this task?")) return;
+
+  try {
+    // Call your backend delete API
+    const response = await deleteTask(id); // You need to implement this hook/API
+    if (response.success) {
+      // Remove the task locally
+      setCalendarEvents(prev => prev.filter(event => event.id !== id));
+      alert("Task deleted successfully!");
+    } else {
+      alert("Failed to delete task: " + response.message);
     }
-  
-    try {
-      // Call backend API to save the task
-      const response = await addTask(formData);
-  
+  } catch (error) {
+    console.error(error);
+    alert("Error deleting task");
+  }
+};
+
+
+const handleSave = async () => {
+  // Validate required fields first
+  if (!formData.serviceName || !formData.customerName || !formData.date || !formData.time) {
+    alert("Please fill all required fields");
+    return;
+  }
+
+  try {
+    if (formData.id) {
+      // EDIT MODE: Update existing task
+      const response = await editTask(formData); // implement this in your hook/API
       if (response.success) {
-        // Optionally update local state to reflect changes immediately
+        // Update local state
+        setCalendarEvents(prev =>
+          prev.map(ev => (ev.id === formData.id ? { ...formData, type: "task" } : ev))
+        );
+        alert("Task updated successfully!");
+      } else {
+        alert("Failed to update task: " + response.message);
+      }
+    } else {
+      // ADD MODE: Add new task
+      const response = await addTask(formData);
+      if (response.success) {
         setCalendarEvents(prev => [...prev, { ...formData, id: response.data.id, type: "task" }]);
-        setShowModal(false);
         alert("Task saved successfully!");
       } else {
-        alert("Failed to save Task: " + response.message);
+        alert("Failed to save task: " + response.message);
       }
-    } catch (error) {
-      console.error("Error saving Task:", error);
-      alert("An error occurred while saving Task");
     }
-  };
+
+    setShowModal(false);
+    setFormData({
+      serviceName: '',
+      customerName: '',
+      time: '',
+      duration: '',
+      date: '',
+      status: '',
+      id: undefined
+    });
+  } catch (error) {
+    console.error("Error saving task:", error);
+    alert("An error occurred while saving task");
+  }
+};
   
   return (
     <div className="relative">
       {/* Add Task Button */}
-      <div className="flex justify-end p-4">
+      <div className="flex justify-end p-1">
         <button
           onClick={handleAddClick}
           className="flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors space-x-1"
@@ -137,13 +194,16 @@ export default function CalendarPage() {
       </div>
 
       {/* Calendar Component */}
-      <Calendar appointments={calendarEvents} />
+      <Calendar appointments={calendarEvents} 
+                onEdit={handleEdit} 
+                onDelete={handleDelete} 
+      />
 
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 backdrop-blur-md bg-blur-sm flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
-            <h2 className="text-xl font-semibold mb-4">Add Appointment</h2>
+            <h2 className="text-xl font-semibold mb-2">Add Appointment</h2>
       
             <label className="block mb-2">
               Service Name
