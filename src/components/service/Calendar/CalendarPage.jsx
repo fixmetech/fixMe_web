@@ -1,18 +1,91 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Calendar from './Calendar';
 import { Plus } from 'lucide-react';
+import { useServices, useCalendar, useAppointments } from '../../../hooks/useServiceCenterApi';
 
 export default function CalendarPage() {
   const [showModal, setShowModal] = useState(false);
+
+  //hooks
+  const { tasks, fetchTasks, addTask } = useCalendar();
+  const { services, fetchServices } = useServices();
+  const { fetchAppointments } = useAppointments();
+
+  // merged events
   const [appointments, setAppointments] = useState([]);
+
+  const [calendarEvents, setCalendarEvents] = useState([]);
+
+  // form data
   const [formData, setFormData] = useState({
     serviceName: '',
     customerName: '',
     time: '',
     duration: '',
     date: '',
+    status: ''
   });
 
+  useEffect(() => {
+    const loadAppointments = async () => {
+      const result = await fetchAppointments();
+      console.log('goo', result);
+
+      if (result.success) {
+        // Map backend fields to match Calendar component
+        const mapped = result.data.data.map(item => ({
+          id: item.id || item._id,
+          type: "appointment",
+          serviceName: item.serviceName || item.service_name,
+          customerName: item.customerName || item.customer_name,
+          date: new Date(item.date).toISOString().split('T')[0],
+          time: item.time,
+          status: item.status
+        }));
+        setCalendarEvents(prev => [...prev, ...mapped]);
+      }
+    };
+
+    const loadTasks = async () => {
+      const result = await fetchTasks();
+      console.log('tasks', result);
+    
+      if (result.success && Array.isArray(result.data.data)) {
+        const mapped = result.data.data
+        .map(item => {
+          let dateStr = null;
+      
+          if (item.date?._seconds) {
+            // Firestore timestamp → convert to milliseconds
+            dateStr = new Date(item.date._seconds * 1000).toISOString().split("T")[0];
+          } else if (item.date) {
+            // If it's already a string or Date
+            dateStr = new Date(item.date).toISOString().split("T")[0];
+          }
+      
+          return {
+            id: item.id || item._id,
+            type: "task",
+            serviceName: item.serviceName,
+            customerName: item.customerName,
+            date: dateStr,
+            time: item.time || "",
+            duration: item.duration || "",
+            status: item.status || "Pending"
+          };
+        })
+        .filter(ev => ev.date);
+          
+        setCalendarEvents(prev => [...prev, ...mapped]);
+      }
+    };
+    
+    setCalendarEvents([]);
+    loadAppointments();
+    fetchServices();
+    loadTasks();
+  }, []);
+  
   const handleAddClick = () => {
     setFormData({
       serviceName: '',
@@ -20,15 +93,36 @@ export default function CalendarPage() {
       duration:'',
       time: '',
       date: new Date().toISOString().split('T')[0],
+      status: ''
     });
     setShowModal(true);
   };
 
-  const handleSave = () => {
-    setAppointments([...appointments, { ...formData, id: Date.now() }]);
-    setShowModal(false);
+  const handleSave = async () => {
+    // Validate required fields first
+    if (!formData.serviceName || !formData.customerName || !formData.date || !formData.time) {
+      alert("Please fill all required fields");
+      return;
+    }
+  
+    try {
+      // Call backend API to save the task
+      const response = await addTask(formData);
+  
+      if (response.success) {
+        // Optionally update local state to reflect changes immediately
+        setCalendarEvents(prev => [...prev, { ...formData, id: response.data.id, type: "task" }]);
+        setShowModal(false);
+        alert("Task saved successfully!");
+      } else {
+        alert("Failed to save Task: " + response.message);
+      }
+    } catch (error) {
+      console.error("Error saving Task:", error);
+      alert("An error occurred while saving Task");
+    }
   };
-
+  
   return (
     <div className="relative">
       {/* Add Task Button */}
@@ -43,23 +137,34 @@ export default function CalendarPage() {
       </div>
 
       {/* Calendar Component */}
-      <Calendar appointments={appointments} />
+      <Calendar appointments={calendarEvents} />
 
       {/* Modal */}
       {showModal && (
         <div className="fixed inset-0 backdrop-blur-md bg-blur-sm flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg w-full max-w-md shadow-lg">
             <h2 className="text-xl font-semibold mb-4">Add Appointment</h2>
-
+      
             <label className="block mb-2">
               Service Name
-              <input
-                type="text"
-                value={formData.serviceName}
-                onChange={(e) => setFormData({ ...formData, serviceName: e.target.value })}
-                className="w-full mt-1 p-2 border rounded"
-              />
-            </label>
+          <select
+            value={formData.serviceName}
+            onChange={(e) =>
+              setFormData({
+                ...formData,
+                serviceName: e.target.value,
+              })
+            }
+            className="w-full px-3 py-2 border rounded-lg"
+          >
+            <option value="">Select Service</option>
+            {services.map((s) => (
+              <option key={s.id} value={s.serviceName}>
+                {s.serviceName} ({s.duration} mins)
+              </option>
+            ))}
+          </select>
+          </label>
 
             <label className="block mb-2">
               Customer Name
@@ -76,6 +181,7 @@ export default function CalendarPage() {
               <input
                 type="time"
                 value={formData.time}
+                min={formData.date === new Date().toISOString().split('T')[0] ? new Date().toTimeString().slice(0,5) : "00:00"}
                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
                 className="w-full mt-1 p-2 border rounded"
               />
@@ -86,6 +192,7 @@ export default function CalendarPage() {
               <input
                 type="date"
                 value={formData.date}
+                min={new Date().toISOString().split('T')[0]} // restrict past dates
                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                 className="w-full mt-1 p-2 border rounded"
               />
@@ -109,10 +216,10 @@ export default function CalendarPage() {
                   className="w-full mt-1 p-2 border rounded"
                 >
                   <option value="">Select status</option>
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="cancelled">Cancelled</option>
-                  <option value="completed">Completed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Cancelled">Cancelled</option>
+                  <option value="Completed">Completed</option>
                 </select>
             </label>
 
