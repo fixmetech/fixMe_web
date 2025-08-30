@@ -18,6 +18,8 @@ const AppointmentModel = ({ appointment, onClose }) => {
     fetchServices();
   }, []);
 
+  console.log('oldcustomer', oldCustomers);
+
   // popup messages
   const [popup, setPopup] = useState({ message: "", type: "error" });
 
@@ -63,7 +65,7 @@ const AppointmentModel = ({ appointment, onClose }) => {
     let customerData = {};
 
     if (isAddMode && customerType === 'old') {
-      const oldCustomer = oldCustomers.find((c) => c.id === selectedCustomer);
+      const oldCustomer = oldCustomers.customers?.find((c) => c.id === selectedCustomer);
       if (!oldCustomer) {
         setPopup({ message: "Please select a customer!", type: "error" });
         return;
