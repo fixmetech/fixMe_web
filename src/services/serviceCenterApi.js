@@ -134,9 +134,13 @@ class ServiceCenterApiService {
 
   // Calendar Tasks
   async addTask(taskData) {
+    const taskDetails = {
+      ...taskData,
+      servicecenterid : localStorage.getItem("serviceCenterId"),
+    }
     return this.request(`${this.getBasePath()}/calendar/task`, {
       method: 'POST',
-      body: JSON.stringify(taskData),
+      body: JSON.stringify(taskDetails),
     });
   }
 
@@ -147,14 +151,20 @@ class ServiceCenterApiService {
   }
 
   async editTask(id, taskData) {
+    const serviceCenterId = localStorage.getItem("serviceCenterId");
+
+    const payload = {
+      ...taskData,
+      servicecenterid: serviceCenterId, 
+    };
     return this.request(`${this.getBasePath()}/calendar/task/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify(taskData),
+      body: JSON.stringify(payload),
     });
   }
 
   async getTasks() {
-    return this.request(`${this.getBasePath()}/calendar/task`);
+    return this.request(`${this.getBasePath()}/calendar/tasks`);
   }
 
   // Services
