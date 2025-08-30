@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import serviceCenterApi from '../services/serviceCenterApi';
+import { parseISO, format } from "date-fns";
 
 // Custom API hook
 export const useServiceCenterApi = () => {
@@ -156,14 +157,15 @@ export const useCalendar = () => {
   const { loading, error, apiCall } = useServiceCenterApi();
 
   const fetchTasks = async () => {
-    const result = await apiCall(serviceCenterApi.getTasks);
+    const result = await apiCall(serviceCenterApi.getTasks.bind(serviceCenterApi));
+    console.log("hhh", result);
     if (result.success) setTasks(result.data);
     return result;
   };
 
-  const addTask = async (task) => apiCall(serviceCenterApi.addTask, task);
-  const editTask = async (id, task) => apiCall(serviceCenterApi.editTask, id, task);
-  const deleteTask = async (id) => apiCall(serviceCenterApi.deleteTask, id);
+  const addTask = async (task) => apiCall(serviceCenterApi.addTask.bind(serviceCenterApi), task);
+  const editTask = async (id, task) => apiCall(serviceCenterApi.editTask.bind(serviceCenterApi), id, task);
+  const deleteTask = async (id) => apiCall(serviceCenterApi.deleteTask.bind(serviceCenterApi), id);
 
   return { tasks, loading, error, fetchTasks, addTask, editTask, deleteTask };
 };
@@ -190,7 +192,6 @@ export const useProfile = () => {
   return { profile, loading, error, fetchProfile, editProfile };
 };
 
-// Appointment management hook
 export const useAppointments = () => {
   const [appointments, setAppointments] = useState([]);
   const [oldCustomers, setOldCustomers] = useState([]);
@@ -198,25 +199,88 @@ export const useAppointments = () => {
 
   const fetchAppointments = async () => {
     const result = await apiCall(serviceCenterApi.getAppointments.bind(serviceCenterApi));
-    console.log('hh',result);
     if (result.success) setAppointments(result.data.data);
+    console.log(result);
     return result;
   };
 
   const fetchOldCustomers = async () => {
     const result = await apiCall(serviceCenterApi.getCustomers.bind(serviceCenterApi));
-    console.log(result);
-    if(result.success) {
-      setOldCustomers(result.data);
-    }
-  }
+    if (result.success) setOldCustomers(result.data);
+  };
 
   const addAppointment = async (appointment) => apiCall(serviceCenterApi.addAppointment.bind(serviceCenterApi), appointment);
   const editAppointment = async (id, appointment) => apiCall(serviceCenterApi.editAppointment.bind(serviceCenterApi), id, appointment);
-  const deleteAppointment = async (id) => apiCall(serviceCenterApi.deleteAppointment.bind(serviceCenterApi), id);
 
-  return { appointments,oldCustomers, loading, error, fetchAppointments, addAppointment, editAppointment, deleteAppointment,  fetchOldCustomers};
+  // --- Derived values ---
+  const todayAppointments = appointments.filter(app => {
+    // console.log('app.date', app.date);
+    if (!app.date) return false;
+    try {
+      const appointmentDate = typeof app.date === "string" ? parseISO(app.date) : new Date(app.date);
+      const todayStr = format(new Date(), "yyyy-MM-dd");
+      const appointmentStr = format(appointmentDate, "yyyy-MM-dd");
+  
+      return todayStr === appointmentStr;
+      } catch {
+      return false;
+    }
+  });
+
+  const customers = (() => {
+    try {
+      // Filter out invalid appointments
+      const validAppointments = appointments.filter(app => app.userid );
+  
+      // Use a Set to get distinct uids
+      const uniqueCustomerUids = new Set(validAppointments.map(app => app.userid));
+  
+      // Map uids back to appointment/customer objects (optional)
+      const uniqueCustomers = validAppointments.filter(
+        (app, index, self) => app.userid && [...uniqueCustomerUids].indexOf(app.userid) === index
+      );
+  
+      return uniqueCustomers; // array of unique customers
+    } catch (err) {
+      console.error("Error while getting unique customers:", err);
+      return [];
+    }
+  })();
+  
+  const customerCount = customers.length;
+  
+  console.log("Distinct customers:", customers);
+  console.log("Customer count:", customerCount);  
+
+  const pendingAppointments = appointments.filter(
+    app => app.status?.toLowerCase() === "pending"
+  );
+
+  const todayTotalCount = todayAppointments.length;
+
+  console.log('to,',todayTotalCount);
+
+  const todayPendingCount = todayAppointments.filter(
+    app => app.status?.toLowerCase() === "pending"
+  ).length;
+
+  return {
+    appointments,
+    oldCustomers,
+    customerCount,
+    loading,
+    error,
+    fetchAppointments,
+    fetchOldCustomers,
+    todayAppointments,
+    pendingAppointments,
+    todayTotalCount,
+    todayPendingCount,
+    editAppointment,
+    addAppointment
+  };
 };
+
 
 // Notification management hook
 export const useNotifications = () => {
