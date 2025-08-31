@@ -302,14 +302,15 @@ export const useFeedbacks = () => {
   const { loading, error, apiCall } = useServiceCenterApi();
 
   const fetchFeedbacks = async () => {
-    const result = await apiCall(serviceCenterApi.getFeedbacks);
-    if (result.success) setFeedbacks(result.data);
+    const result = await apiCall(serviceCenterApi.getFeedbacks.bind(serviceCenterApi));
+    console.log('res', result);
+    if (result.success) setFeedbacks(result.data.data);
     return result;
   };
 
-  const replyFeedback = async (id, reply) => apiCall(serviceCenterApi.replyFeedback, id, reply);
-  const editReply = async (id, reply) => apiCall(serviceCenterApi.editReply, id, reply);
-  const deleteFeedback = async (id) => apiCall(serviceCenterApi.deleteFeedback, id);
+  const replyFeedback = async (servicecenterid, feedbackid, customerid, id, reply, serviceid, appointmentid) => apiCall(serviceCenterApi.replyFeedback.bind(serviceCenterApi), servicecenterid, feedbackid, customerid, id, reply, serviceid, appointmentid);
+  const editReply = async (servicecenterid, feedbackid, customerid, id, reply, serviceid, appointmentid) => apiCall(serviceCenterApi.editReply.bind(serviceCenterApi), id, reply, servicecenterid, feedbackid, customerid, serviceid, appointmentid);
+  const deleteFeedback = async (id) => apiCall(serviceCenterApi.deleteFeedback.bind(serviceCenterApi), id);
 
   return { feedbacks, loading, error, fetchFeedbacks, replyFeedback, editReply, deleteFeedback };
 };
