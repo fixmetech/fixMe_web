@@ -280,17 +280,17 @@ class ServiceCenterApiService {
     return this.request(`${this.getBasePath()}/feedback`);
   }
 
-  async replyFeedback(id, reply) {
-    return this.request(`${this.getBasePath()}/feedback/${id}/reply`, {
+  async replyFeedback(id, reply, servicecenterid, feedbackid, customerid, serviceid, appointmentid) {
+    return this.request(`${this.getBasePath()}/feedback/${id}`, {
       method: 'POST',
-      body: JSON.stringify({ reply }),
+      body: JSON.stringify({ reply, servicecenterid, feedbackid, customerid ,serviceid, appointmentid}),
     });
   }
 
-  async editReply(id, reply) {
-    return this.request(`${this.getBasePath()}/feedback/${id}/reply`, {
+  async editReply(id, reply, servicecenterid, feedbackid, customerid, serviceid, appointmentid) {
+    return this.request(`${this.getBasePath()}/feedback/${id}`, {
       method: 'PATCH',
-      body: JSON.stringify({ reply }),
+      body: JSON.stringify({ reply , servicecenterid, feedbackid, customerid, serviceid, appointmentid}),
     });
   }
 
