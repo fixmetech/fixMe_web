@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Mail, Phone, MessageCircle, Filter, Check, Clock, Star } from 'lucide-react';
+import { Phone, MessageCircle, Filter, Check, Clock, Star } from 'lucide-react';
 import { useFeedbacks } from '../../hooks/useServiceCenterApi';
+import { usePopup } from '../CommonPopUp';
+import CommonPopup from '../CommonPopUp';
 
-// ⭐ Rating stars
+//Rating stars
 const StarRating = ({ rating }) => {
   const normalized = Math.min(5, Math.round(rating > 5 ? rating / 5 : rating));
   return (
@@ -20,18 +22,21 @@ const StarRating = ({ rating }) => {
 };
 
 function Feedback() {
-  const { feedbacks, fetchFeedbacks, replyFeedback, editReply, deleteFeedback, loading, error } =
-    useFeedbacks();
+  const { feedbacks, fetchFeedbacks, replyFeedback, loading, error } = useFeedbacks();
+
+  const { popup, hidePopup, crud } = usePopup();
 
   const [showModal, setShowModal] = useState(false);
   const [selectedFeedback, setSelectedFeedback] = useState(null);
   const [replyMessage, setReplyMessage] = useState('');
   const [filter, setFilter] = useState('all'); // 'all', 'replied', 'not-replied'
 
+  // ✅ Unified replied logic: true only if replymessage exists
+  const isReplied = (feedback) => Boolean(feedback.replymessage?.trim());
+
   // Load feedbacks from backend
   useEffect(() => {
-   const result = fetchFeedbacks();
-   console.log('result',result);
+    fetchFeedbacks();
   }, []);
 
   const openReplyModal = (feedback) => {
@@ -43,44 +48,28 @@ function Feedback() {
   const sendReply = async () => {
     if (!selectedFeedback) return;
 
-    let result;
-    if (selectedFeedback.replied) {
-      result = await editReply(
-        selectedFeedback.servicecenterid,
-        selectedFeedback.id,
-        selectedFeedback.customerid,
-        selectedFeedback.serviceid, 
-        selectedFeedback.appointmentid,
-        replyMessage
-      );
-    } else {
-      result = await replyFeedback(
-        selectedFeedback.servicecenterid,
-        selectedFeedback.id,
-        selectedFeedback.customerid,
-        selectedFeedback.serviceid, 
-        selectedFeedback.appointmentid,
-        replyMessage
-      );
-    }
+    const result = await replyFeedback(
+      selectedFeedback.id,
+      selectedFeedback.servicecenterid,
+      selectedFeedback.customerid,
+      selectedFeedback.serviceid,
+      selectedFeedback.appointmentid,
+      replyMessage
+    );
 
     if (result.success) {
-      // Refresh list
       fetchFeedbacks();
       setShowModal(false);
-      alert(
-        `Reply ${selectedFeedback.replied ? 'updated' : 'sent'} successfully to ${
-          selectedFeedback.email
-        }!`
-      );
+      crud.saved('Reply');
     } else {
-      alert('Failed to send reply. Please try again.');
+      // alert('Failed to send reply. Please try again.');
+      crud.failed('Send reply');
     }
   };
 
   const filteredFeedbacks = feedbacks.filter((feedback) => {
-    if (filter === 'replied') return feedback.replied;
-    if (filter === 'not-replied') return !feedback.replied;
+    if (filter === 'replied') return isReplied(feedback);
+    if (filter === 'not-replied') return !isReplied(feedback);
     return true;
   });
 
@@ -102,6 +91,15 @@ function Feedback() {
           <p className="text-gray-600">Manage and respond to customer reviews and feedback</p>
         </div>
 
+      {/* popup message */}
+        {popup.show && (
+        <CommonPopup
+          message={popup.message}
+          type={popup.type}
+          onClose={hidePopup}
+        />
+      )}
+
         {/* Loading & Error states */}
         {loading && <p className="text-gray-500">Loading feedbacks...</p>}
         {error && <p className="text-red-500">Error: {error}</p>}
@@ -109,6 +107,7 @@ function Feedback() {
         {/* Stats Cards */}
         {!loading && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            {/* Total */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
               <div className="flex items-center">
                 <div className="p-3 bg-blue-100 rounded-lg">
@@ -121,6 +120,7 @@ function Feedback() {
               </div>
             </div>
 
+            {/* Replied */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
               <div className="flex items-center">
                 <div className="p-3 bg-green-100 rounded-lg">
@@ -129,12 +129,13 @@ function Feedback() {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-600">Replied</p>
                   <p className="text-2xl font-bold text-gray-900">
-                    {feedbacks.filter((f) => f.replied).length}
+                    {feedbacks.filter((f) => isReplied(f)).length}
                   </p>
                 </div>
               </div>
             </div>
 
+            {/* Pending */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
               <div className="flex items-center">
                 <div className="p-3 bg-orange-100 rounded-lg">
@@ -143,7 +144,7 @@ function Feedback() {
                 <div className="ml-4">
                   <p className="text-sm font-medium text-gray-600">Pending</p>
                   <p className="text-2xl font-bold text-gray-900">
-                    {feedbacks.filter((f) => !f.replied).length}
+                    {feedbacks.filter((f) => !isReplied(f)).length}
                   </p>
                 </div>
               </div>
@@ -177,7 +178,7 @@ function Feedback() {
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
-                Pending ({feedbacks.filter((f) => !f.replied).length})
+                Pending ({feedbacks.filter((f) => !isReplied(f)).length})
               </button>
               <button
                 onClick={() => setFilter('replied')}
@@ -187,7 +188,7 @@ function Feedback() {
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
-                Replied ({feedbacks.filter((f) => f.replied).length})
+                Replied ({feedbacks.filter((f) => isReplied(f)).length})
               </button>
             </div>
           </div>
@@ -221,14 +222,14 @@ function Feedback() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                      <span
+                        <span
                           className={`px-3 py-1 rounded-full text-xs font-medium border ${getServiceColor(
                             item.service?.serviceName
                           )}`}
                         >
                           {item.service?.serviceName}
                         </span>
-                        {item.replied ? (
+                        {isReplied(item) ? (
                           <span className="flex items-center gap-1 px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-medium">
                             <Check className="h-3 w-3" />
                             Replied
@@ -253,7 +254,7 @@ function Feedback() {
                     </div>
 
                     {/* Reply Section */}
-                    {item.replymessage && (
+                    {isReplied(item) && (
                       <div className="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg mb-4">
                         <div className="flex items-start gap-2">
                           <MessageCircle className="h-5 w-5 text-blue-600 mt-0.5" />
@@ -272,12 +273,12 @@ function Feedback() {
                       <button
                         onClick={() => openReplyModal(item)}
                         className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${
-                          item.replied
+                          isReplied(item)
                             ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             : 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm'
                         }`}
                       >
-                        {item.replied ? 'Edit Reply' : 'Reply'}
+                        {isReplied(item) ? 'Edit Reply' : 'Reply'}
                       </button>
                     </div>
                   </div>
@@ -290,61 +291,60 @@ function Feedback() {
 
       {/* Reply Modal */}
       {showModal && selectedFeedback && (
-      <div className="fixed inset-0 backdrop-blur-md flex items-center justify-center z-50 p-4">
-        <div className="bg-white w-full max-w-lg rounded-xl shadow-2xl">
-          <div className="p-6 border-b border-gray-200">
-            <h3 className="text-xl font-semibold text-gray-900">
-              {selectedFeedback.replied ? 'Edit Reply' : 'Reply'} to{' '}
-              {selectedFeedback.customer?.firstName} {selectedFeedback.customer?.lastName}
-            </h3>
-            <p className="text-sm text-gray-600 mt-1">
-              Service: {selectedFeedback.service?.serviceName} • Rating: {selectedFeedback.rate}/5
-            </p>
-          </div>
-
-          <div className="p-6">
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Original Feedback:
-              </label>
-              <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
-                "{selectedFeedback.requestmessage}"
+        <div className="fixed inset-0 backdrop-blur-md flex items-center justify-center z-50 p-4">
+          <div className="bg-white w-full max-w-lg rounded-xl shadow-2xl">
+            <div className="p-6 border-b border-gray-200">
+              <h3 className="text-xl font-semibold text-gray-900">
+                {isReplied(selectedFeedback) ? 'Edit Reply' : 'Reply'} to{' '}
+                {selectedFeedback.customer?.firstName} {selectedFeedback.customer?.lastName}
+              </h3>
+              <p className="text-sm text-gray-600 mt-1">
+                Service: {selectedFeedback.service?.serviceName} • Rating: {selectedFeedback.rate}/5
               </p>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Your Reply:
-              </label>
-              <textarea
-                rows="4"
-                value={replyMessage}
-                onChange={(e) => setReplyMessage(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
-                placeholder="Thank you for your feedback..."
-              />
+            <div className="p-6">
+              <div className="mb-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Original Feedback:
+                </label>
+                <p className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg">
+                  "{selectedFeedback.requestmessage}"
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Your Reply:
+                </label>
+                <textarea
+                  rows="4"
+                  value={replyMessage}
+                  onChange={(e) => setReplyMessage(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
+                  placeholder="Thank you for your feedback..."
+                />
+              </div>
+            </div>
+
+            <div className="p-6 bg-gray-50 rounded-b-xl flex justify-end gap-3">
+              <button
+                onClick={() => setShowModal(false)}
+                className="px-6 py-2 text-sm font-medium rounded-lg bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={sendReply}
+                disabled={!replyMessage.trim()}
+                className="px-6 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                {isReplied(selectedFeedback) ? 'Update Reply' : 'Send Reply'}
+              </button>
             </div>
           </div>
-
-          <div className="p-6 bg-gray-50 rounded-b-xl flex justify-end gap-3">
-            <button
-              onClick={() => setShowModal(false)}
-              className="px-6 py-2 text-sm font-medium rounded-lg bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={sendReply}
-              disabled={!replyMessage.trim()}
-              className="px-6 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              {selectedFeedback.replied ? 'Update Reply' : 'Send Reply'}
-            </button>
-          </div>
         </div>
-      </div>
-)}
-
+      )}
     </div>
   );
 }
