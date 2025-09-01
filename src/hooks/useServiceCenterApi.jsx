@@ -308,11 +308,12 @@ export const useFeedbacks = () => {
     return result;
   };
 
-  const replyFeedback = async (servicecenterid, feedbackid, customerid, id, reply, serviceid, appointmentid) => apiCall(serviceCenterApi.replyFeedback.bind(serviceCenterApi), servicecenterid, feedbackid, customerid, id, reply, serviceid, appointmentid);
-  const editReply = async (servicecenterid, feedbackid, customerid, id, reply, serviceid, appointmentid) => apiCall(serviceCenterApi.editReply.bind(serviceCenterApi), id, reply, servicecenterid, feedbackid, customerid, serviceid, appointmentid);
+  const replyFeedback = async (feedbackid, servicecenterid, customerid, serviceid, appointmentid, replymessage) =>
+  apiCall(serviceCenterApi.replyFeedback.bind(serviceCenterApi), feedbackid, servicecenterid, customerid, serviceid, appointmentid, replymessage);
+
   const deleteFeedback = async (id) => apiCall(serviceCenterApi.deleteFeedback.bind(serviceCenterApi), id);
 
-  return { feedbacks, loading, error, fetchFeedbacks, replyFeedback, editReply, deleteFeedback };
+  return { feedbacks, loading, error, fetchFeedbacks, replyFeedback, deleteFeedback };
 };
 
 // Settings management hook
