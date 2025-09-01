@@ -187,7 +187,7 @@ export const useProfile = () => {
     return result;
   };
 
-  const editProfile = async (data) => apiCall(serviceCenterApi.editProfile, data);
+  const editProfile = async (data) => apiCall(serviceCenterApi.editProfile.bind(serviceCenterApi), data);
 
   return { profile, loading, error, fetchProfile, editProfile };
 };
