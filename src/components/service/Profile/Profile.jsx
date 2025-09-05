@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { Building, Camera, Save, Tag, Edit, Award } from "lucide-react";
+import React, { useEffect, useState, useRef  } from "react";
+import { Building, Camera, Save, Tag, Edit, Award , Upload, Plus } from "lucide-react";
 import { useProfile } from "../../../hooks/useServiceCenterApi";
 import { usePopup } from '../../CommonPopUp';
 import CommonPopup from '../../CommonPopUp';
@@ -8,6 +8,7 @@ const Profile = () => {
   const [activeTab, setActiveTab] = useState("business");
   const [editMode, setEditMode] = useState(false);
   const [businessData, setBusinessData] = useState({});
+  const fileInputRef = useRef(null);
 
   const { popup, hidePopup, crud } = usePopup();
 
@@ -84,9 +85,24 @@ const Profile = () => {
       crud.failed("Profile Details");
     }
   };
-  
-  
 
+  
+  // 🔹 handle uploads
+  const handleUpload = (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    const newPhotos = files.map((file) => URL.createObjectURL(file));
+    setBusinessData((prev) => ({
+      ...prev,
+      photos: [...(prev.photos || []), ...newPhotos],
+    }));
+  };
+
+  const triggerUpload = () => {
+    fileInputRef.current.click();
+  };
+  
   // Reusable input field
   const inputField = ({ label, value, onChange, readOnly = false }) => (
     <div>
@@ -183,39 +199,109 @@ const Profile = () => {
   );
 
   const renderPlanDetails = () => (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Plan Details</h3>
+    <div className="bg-gradient-to-br from-white to-gray-50 rounded-2xl shadow-md border border-gray-200 p-6 transition-all hover:shadow-lg hover:border-gray-300">
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-bold text-gray-900 flex items-center">
+          <Award className="w-6 h-6 mr-2 text-yellow-500" />
+          Plan Details
+        </h3>
+        {businessData.planDetails?.popular && (
+          <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold shadow-sm">
+            🌟 Popular
+          </span>
+        )}
+      </div>
+  
       {businessData.planDetails ? (
         <div>
-          <p className="text-xl font-bold flex items-center">
-            <Award className="w-5 h-5 mr-2 text-yellow-500" />
-            {businessData.planDetails.name} - ${businessData.planDetails.price}
+          {/* Plan name & price */}
+          <div className="flex items-center justify-between">
+            <p className="text-xl font-semibold text-gray-800">
+              {businessData.planDetails.name}
+            </p>
+            <p className="text-2xl font-bold text-indigo-600">
+              Rs.{businessData.planDetails.price}
+            </p>
+          </div>
+  
+          <p className="text-sm text-gray-500 mt-1">
+            Plan ID: {businessData.planDetails.id}
           </p>
-          <p className="text-gray-600 mb-2">Plan ID: {businessData.planDetails.id}</p>
-          {businessData.planDetails.popular && (
-            <span className="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs">Popular</span>
-          )}
-          <ul className="mt-4 list-disc list-inside space-y-1">
-            {businessData.planDetails.features?.map((f, i) => <li key={i}>{f}</li>)}
-          </ul>
+  
+          {/* Features */}
+          <div className="mt-5">
+            <h4 className="text-sm font-semibold text-gray-700 mb-3">
+              Included Features:
+            </h4>
+            <ul className="space-y-2">
+              {businessData.planDetails.features?.map((f, i) => (
+                <li
+                  key={i}
+                  className="flex items-center text-gray-700 bg-gray-50 px-3 py-2 rounded-lg shadow-sm"
+                >
+                  <span className="w-2 h-2 bg-green-500 rounded-full mr-3"></span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      ) : <p>No plan details available.</p>}
+      ) : (
+        <p className="text-gray-500 italic">No plan details available.</p>
+      )}
     </div>
   );
-
+  
   const renderPhotos = () => (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
       <h3 className="text-lg font-semibold text-gray-900 mb-4">Business Photos</h3>
+
+      {/* hidden input for file upload */}
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        ref={fileInputRef}
+        className="hidden"
+        onChange={handleUpload}
+      />
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        {businessData.photos?.map((photo, index) => (
-          <div key={index} className="relative group">
-            <img src={photo} alt={`Business photo ${index + 1}`} className="w-full h-48 object-cover rounded-lg" />
+        {businessData.photos?.length > 0 ? (
+          <>
+            {businessData.photos.map((photo, index) => (
+              <div key={index} className="relative group">
+                <img
+                  src={photo}
+                  alt={`Business photo ${index + 1}`}
+                  className="w-full h-48 object-cover rounded-lg"
+                />
+              </div>
+            ))}
+
+            {/* add more photo */}
+            <div
+              onClick={triggerUpload}
+              className="flex items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
+            >
+              <Plus className="w-8 h-8 text-gray-500" />
+            </div>
+          </>
+        ) : (
+          // upload placeholder if no photos yet
+          <div
+            onClick={triggerUpload}
+            className="flex flex-col items-center justify-center w-full h-48 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400"
+          >
+            <Upload className="w-6 h-6 text-gray-500 mb-2" />
+            <span className="text-gray-500">Upload Photo</span>
           </div>
-        ))}
+        )}
       </div>
     </div>
   );
 
+  
   const renderTabContent = () => {
     switch (activeTab) {
       case "business": return renderBusinessInfo();
