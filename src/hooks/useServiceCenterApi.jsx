@@ -211,6 +211,7 @@ export const useAppointments = () => {
 
   const addAppointment = async (appointment) => apiCall(serviceCenterApi.addAppointment.bind(serviceCenterApi), appointment);
   const editAppointment = async (id, appointment) => apiCall(serviceCenterApi.editAppointment.bind(serviceCenterApi), id, appointment);
+  const changeStatus = async (id, statusDetails) => apiCall(serviceCenterApi.changeStatus.bind(serviceCenterApi),id, statusDetails);
 
   // --- Derived values ---
   const todayAppointments = appointments.filter(app => {
@@ -277,7 +278,8 @@ export const useAppointments = () => {
     todayTotalCount,
     todayPendingCount,
     editAppointment,
-    addAppointment
+    addAppointment,
+    changeStatus
   };
 };
 

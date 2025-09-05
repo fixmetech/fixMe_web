@@ -106,6 +106,24 @@ class ServiceCenterApiService {
       },
     });
   }
+
+  async changeStatus (id, statusDetails) {
+    const serviceCenterId = localStorage.getItem("serviceCenterId");
+
+    const payload = {
+      ...statusDetails,
+      servicecenterid: serviceCenterId, 
+    };
+
+    return this.request(`${this.getBasePath()}/appointment/${id}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      headers: {
+        "Content-Type": "application/json",
+        ...this.headers,
+      },
+    });
+  }
   
 
   async deleteAppointment(id) {
