@@ -3,14 +3,16 @@ import { nanoid } from 'nanoid';
 import { X, Save } from 'lucide-react';
 import { useAppointments, useServices } from '../../../hooks/useServiceCenterApi';
 import { formatDate } from '../../../utils/helpers';
-import CommonPopup from '../../CommonPopUp';
+import CommonPopup, { usePopup } from '../../CommonPopUp';
 
-const AppointmentModel = ({ appointment, onClose }) => {
+const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
   const isAddMode = appointment?.mode === 'add';
 
   const { editAppointment, addAppointment, oldCustomers, fetchOldCustomers } = useAppointments();
   const { services, fetchServices } = useServices();
+  const { popup, hidePopup, showSuccess, showError, crud } = usePopup();
 
+  
   useEffect(() => {
     if (isAddMode) {
       fetchOldCustomers();
@@ -19,9 +21,6 @@ const AppointmentModel = ({ appointment, onClose }) => {
   }, []);
 
   console.log('oldcustomer', oldCustomers);
-
-  // popup messages
-  const [popup, setPopup] = useState({ message: "", type: "error" });
 
   // Customer type (only used in add mode)
   const [customerType, setCustomerType] = useState('');
@@ -67,7 +66,7 @@ const AppointmentModel = ({ appointment, onClose }) => {
     if (isAddMode && customerType === 'old') {
       const oldCustomer = oldCustomers.customers?.find((c) => c.id === selectedCustomer);
       if (!oldCustomer) {
-        setPopup({ message: "Please select a customer!", type: "error" });
+        showError("Please select a customer!");
         return;
       }
       customerData = {
@@ -78,7 +77,7 @@ const AppointmentModel = ({ appointment, onClose }) => {
       };
     } else {
       if (!firstName || !lastName || !customerEmail || !customerPhone) {
-        setPopup({ message: "Please fill in all customer fields", type: "error" });
+        showError("Please fill in all customer fields");
         return;
       }
       const userId = isAddMode ? nanoid(20) : appointment.userid;
@@ -106,21 +105,25 @@ const AppointmentModel = ({ appointment, onClose }) => {
       if (isAddMode) {
         const result = await addAppointment(appointmentData);
         if (result.success) {
-          setPopup({ message: "Appointment created successfully!", type: "success" });
+          crud.added("Appointment");
+          onRefresh?.();  
+          onClose();
         } else {
-          setPopup({ message: "Failed to create appointment!", type: "error" });
+          crud.failed("Create appointment", result.error);
         }
       } else {
         const result = await editAppointment(appointment.id, appointmentData);
         if (result.success) {
-          setPopup({ message: "Appointment updated successfully!", type: "success" });
+          crud.updated("Appointment");
+          onRefresh?.();   
+          onClose();
         } else {
-          setPopup({ message: "Failed to update appointment!", type: "error" });
+          crud.failed("Update appointment", result.error);
         }
       }
     } catch (err) {
       console.error("Save error:", err);
-      setPopup({ message: "Something went wrong!", type: "error" });
+      showError("Something went wrong!");
     }
 
     onClose();
@@ -131,12 +134,15 @@ const AppointmentModel = ({ appointment, onClose }) => {
   return (
     <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-        <CommonPopup
-          message={popup.message}
-          type={popup.type}
-          onClose={() => setPopup({ message: "", type: "" })}
-        />
-
+      {popup.show && (
+            <CommonPopup
+              message={popup.message}
+              type={popup.type}
+              onClose={hidePopup}
+              position="top-right"
+            />
+        )}
+        
         {/* Header */}
         <div className="flex justify-between items-center px-6 py-4 border-b">
           <h2 className="text-xl font-semibold">
@@ -258,6 +264,7 @@ const AppointmentModel = ({ appointment, onClose }) => {
                 type="date"
                 value={date ? formatDate(date, 'yyyy-MM-dd') : ''}
                 onChange={(e) => setDate(e.target.value)}
+                min={new Date().toISOString().split("T")[0]}
                 className="w-full px-3 py-2 border rounded-lg"
               />
             </div>

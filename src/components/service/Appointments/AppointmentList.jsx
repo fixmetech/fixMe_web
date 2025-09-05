@@ -3,6 +3,7 @@ import { Plus, Search, Filter, Calendar, Clock, Phone, Mail, Trash2, Pencil, Che
 import { useAppointments, useServices } from '../../../hooks/useServiceCenterApi';
 import { formatDate, formatTime } from '../../../utils/helpers';
 import AppointmentModal from './AppointmentModel';
+import CommonPopup, { usePopup } from "../../CommonPopUp";
 import { format } from 'date-fns';
 
 // Updated status colors with better visual distinction
@@ -15,7 +16,7 @@ const STATUS_COLORS = {
 };
 
 const AppointmentList = () => {
-  const { appointments, editAppointment, fetchAppointments, deleteAppointment } = useAppointments();
+  const { appointments, editAppointment, fetchAppointments, deleteAppointment, changeStatus } = useAppointments();
   const { fetchServiceById } = useServices();
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -23,43 +24,46 @@ const AppointmentList = () => {
   const [selectedAppointment, setSelectedAppointment] = useState(null);
   const [localAppointments, setLocalAppointments] = useState([]);
   const [loading, setLoading] = useState(false);
+  const { popup, hidePopup, showSuccess, showError, crud } = usePopup();
 
-  useEffect(() => {
-    const loadAppointmentsWithServices = async () => {
+const loadAppointmentsWithServices = async () => {
       try {
         const response = await fetchAppointments();
         const appointmentsArray = response?.data?.data || [];
   
-        const appointmentsWithServices = [];
-  
-        for (const appt of appointmentsArray) {
-          let serviceData = {};
-          try {
-            const result = await fetchServiceById(appt.serviceid);
-            if (result?.success) {
-              serviceData = {
-                serviceName: result.data.data.serviceName,
-                duration: result.data.data.duration,
-                price: result.data.data.price,
-              };
+        // Use Promise.all to fetch all service data in parallel
+        const appointmentsWithServices = await Promise.all(
+          appointmentsArray.map(async (appt) => {
+            try {
+              const result = await fetchServiceById(appt.serviceid);
+              if (result?.success) {
+                return {
+                  ...appt,
+                  serviceName: result.data.data.serviceName,
+                  duration: result.data.data.duration,
+                  price: result.data.data.price,
+                };
+              } else {
+                return { ...appt, serviceName: 'Unknown', duration: 0, price: 0 };
+              }
+            } catch (err) {
+              console.error(`Error fetching service for appointment ${appt.id}:`, err);
+              return { ...appt, serviceName: 'Unknown', duration: 0, price: 0 };
             }
-          } catch (err) {
-            console.error(`Error fetching service for appointment ${appt.id}:`, err);
-          }
-  
-          appointmentsWithServices.push({ ...appt, ...serviceData });
-        }
+          })
+        );
   
         setLocalAppointments(appointmentsWithServices);
+        console.log('Appointments with services:', appointmentsWithServices);
       } catch (error) {
         console.error("Error loading appointments:", error);
       }
     };
-  
-    loadAppointmentsWithServices();
-  }, []);
-  
 
+    useEffect(() => {
+      loadAppointmentsWithServices();
+    }, []);
+  
   const filteredAppointments = localAppointments.filter((appointment) => {
     const matchesSearch =
       appointment.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -82,9 +86,11 @@ const AppointmentList = () => {
     if (window.confirm('Are you sure you want to delete this appointment?')) {
       const result = await deleteAppointment(appointmentId);
       if (result.success) {
+        crud.deleted("Appointment");
         await fetchAppointments(); // refresh appointments
       } else {
-        alert('Failed to delete appointment: ' + result.error);
+        // alert('Failed to delete appointment: ' + result.error);
+        crud.failed("Delete appointment", result.error);
       }
     }
   };
@@ -95,20 +101,29 @@ const AppointmentList = () => {
     try {
       // Find the appointment to update
       const appointmentToUpdate = localAppointments.find(apt => apt.id === appointmentId);
+
+      console.log('appointment', appointmentToUpdate);
       
       if (!appointmentToUpdate) {
         alert('Appointment not found');
         return;
-      }
-
+      }      
+      
       // Update the appointment with new status
       const updatedAppointment = {
-        ...appointmentToUpdate,
-        status: newStatus
+        status: newStatus,
+        serviceid: appointmentToUpdate.serviceid,
+        customerid: appointmentToUpdate.userid, 
+        appointmentid: appointmentToUpdate.id,
+        servicecenterid: appointmentToUpdate.servicecenterid
       };
 
-      const result = await editAppointment(appointmentId, updatedAppointment);
+      console.log('up',updatedAppointment);
+
+      const result = await changeStatus(appointmentId, updatedAppointment);
       
+      console.log('result0', result);
+
       if (result.success) {
         // Update local state
         setLocalAppointments(prev => 
@@ -127,13 +142,15 @@ const AppointmentList = () => {
           'Cancelled': 'Appointment cancelled successfully!'
         };
         
-        alert(statusMessages[newStatus] || 'Appointment updated successfully!');
+        showSuccess(statusMessages[newStatus] || "Appointment updated successfully!");
       } else {
-        alert('Failed to update appointment: ' + (result.error || 'Unknown error'));
+        // alert('Failed to update appointment: ' + (result.error || 'Unknown error'));
+        crud.failed("Update appointment", result.error || "Unknown error");
       }
     } catch (error) {
       console.error('Error updating appointment status:', error);
-      alert('Failed to update appointment status');
+      // alert('Failed to update appointment status');
+      showError("Failed to update appointment status");
     } finally {
       setLoading(false);
     }
@@ -147,6 +164,16 @@ const AppointmentList = () => {
       case 'Pending':
         return (
           <div className="flex space-x-2">
+
+            {popup.show && (
+                <CommonPopup
+                  message={popup.message}
+                  type={popup.type}
+                  onClose={hidePopup}
+                  position="top-right"
+                />
+            )}
+
             <button
               onClick={() => handleStatusUpdate(appointment.id, 'Confirmed')}
               disabled={loading}
@@ -296,7 +323,8 @@ const AppointmentList = () => {
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="text-sm text-gray-900 flex items-center">
                       <Calendar className="w-4 h-4 mr-2 text-gray-400" />
-                      {appointment.date ? formatDate(appointment.date.toDate ? appointment.date.toDate() : new Date(appointment.date)) : 'N/A'}
+                      {console.log('date', appointment.date)}
+                      {appointment.date ? formatDate(new Date(appointment.date._seconds * 1000)): 'N/A'}
                     </div>
                     <div className="text-sm text-gray-500 flex items-center">
                       <Clock className="w-4 h-4 mr-2 text-gray-400" />
@@ -342,7 +370,13 @@ const AppointmentList = () => {
         </div>
       </div>
 
-      {showModal && <AppointmentModal appointment={selectedAppointment} onClose={closeModal} />}
+      {showModal && (
+      <AppointmentModal 
+          appointment={selectedAppointment} 
+          onClose={closeModal}
+          onRefresh={loadAppointmentsWithServices}  
+      />
+    )}
       
       {loading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
