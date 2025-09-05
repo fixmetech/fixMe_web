@@ -5,6 +5,8 @@ import {
   Save,
   Bell,
   Mail,
+  Eye,
+  EyeOff,
   Key,
   CheckCircle
 } from 'lucide-react';
@@ -23,6 +25,16 @@ const Settings = () => {
     }
   });
 
+  const [showPassword, setShowPassword] = useState({
+    current: false,
+    new: false,
+    confirm: false
+  });
+
+  const togglePassword = (field) => {
+    setShowPassword(prev => ({ ...prev, [field]: !prev[field] }));
+  };
+
   const [appointmentsCount, setAppointmentsCount] = useState(2); // Change to 0 to allow deletion
   const [saveStatus, setSaveStatus] = useState(null);
   const [passwords, setPasswords] = useState({
@@ -33,7 +45,6 @@ const Settings = () => {
 
   const tabs = [
     { id: 'notifications', name: 'Notifications', icon: Bell },
-    { id: 'contact', name: 'Contact', icon: Mail },
     { id: 'security', name: 'Change Password', icon: Key },
     { id: 'dangerous', name: 'Danger Zone', icon: AlertTriangle }
   ];
@@ -105,42 +116,26 @@ const Settings = () => {
     </div>
   );
 
-  const renderContactSettings = () => (
-    <div className="space-y-6">
-      <div>
-        <label className="block font-medium text-gray-700">Email</label>
-        <input
-          type="email"
-          value={settings.contact.email}
-          onChange={e => handleSettingChange('contact', 'email', e.target.value)}
-          className={inputStyle}
-        />
-      </div>
-      <div>
-        <label className="block font-medium text-gray-700">Phone</label>
-        <input
-          type="text"
-          value={settings.contact.phone}
-          onChange={e => handleSettingChange('contact', 'phone', e.target.value)}
-          className={inputStyle}
-        />
-      </div>
-    </div>
-  );
-
   const renderSecuritySettings = () => (
     <div className="space-y-6">
       {['current', 'new', 'confirm'].map(field => (
-        <div key={field}>
-          <label className="block font-medium text-gray-700 capitalize">
+        <div key={field} className="relative">
+          <label className="block font-medium text-gray-700 capitalize mb-1">
             {field === 'confirm' ? 'Confirm New Password' : `${field.charAt(0).toUpperCase()}${field.slice(1)} Password`}
           </label>
           <input
-            type="password"
+            type={showPassword[field] ? 'text' : 'password'}
             value={passwords[field]}
             onChange={e => handlePasswordChange(field, e.target.value)}
-            className={inputStyle}
+            className="w-full border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded px-3 py-2 text-sm bg-white text-gray-800 pr-10"
           />
+          <button
+            type="button"
+            onClick={() => togglePassword(field)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 flex items-center justify-center"
+          >
+            {showPassword[field] ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+          </button>
         </div>
       ))}
       <button
@@ -215,7 +210,6 @@ const Settings = () => {
 
       <div className="bg-gray-50 p-6 rounded-lg shadow-md space-y-6">
         {activeTab === 'notifications' && renderNotificationSettings()}
-        {activeTab === 'contact' && renderContactSettings()}
         {activeTab === 'security' && renderSecuritySettings()}
         {activeTab === 'dangerous' && renderDangerousSettings()}
 
