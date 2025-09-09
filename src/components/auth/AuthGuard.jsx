@@ -32,7 +32,7 @@ const AuthGuard = ({
       case 'service':
         return '/service';
       case 'serviceCenter':
-        return '/service-center';
+        return '/service';
       case 'moderator':
         return '/moderator';
       default:

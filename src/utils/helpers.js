@@ -1,24 +1,33 @@
-import { format, parseISO, isToday, isThisWeek } from 'date-fns';
+import { format, parseISO, isToday, isThisWeek, isValid } from 'date-fns';
 
 // Format a date to a readable string
 export const formatDate = (date, formatStr = 'MMM dd, yyyy') => {
+  if (!date) return ''; 
   const dateObj = typeof date === 'string' ? parseISO(date) : date;
+  if (!isValid(dateObj)) return ''; 
   return format(dateObj, formatStr);
 };
 
 // Format a time string like "14:30" into "2:30 PM"
 export const formatTime = (time) => {
-  return format(parseISO(`2000-01-01T${time}`), 'h:mm a');
+  if (!time) return '';
+  const parsed = parseISO(`2000-01-01T${time}`);
+  if (!isValid(parsed)) return '';
+  return format(parsed, 'h:mm a');
 };
 
 // Check if a given date is today
 export const isAppointmentToday = (date) => {
-  return isToday(parseISO(date));
+  if (!date) return false;
+  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+  return isValid(dateObj) && isToday(dateObj);
 };
 
 // Check if a given date falls within the current week
 export const isAppointmentThisWeek = (date) => {
-  return isThisWeek(parseISO(date));
+  if (!date) return false;
+  const dateObj = typeof date === 'string' ? parseISO(date) : date;
+  return isValid(dateObj) && isThisWeek(dateObj);
 };
 
 // Generate a short random ID
