@@ -1,0 +1,68 @@
+.join-team-section {
+  background-color: #f8fafc;
+  padding: 4rem 0;
+}
+
+.join-team-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.join-team-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 1rem;
+}
+
+.join-team-description {
+  font-size: 1.125rem;
+  color: #64748b;
+  max-width: 600px;
+  margin-bottom: 2rem;
+}
+
+.join-team-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.join-button {
+  padding: 0.75rem 2rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.technician-button {
+  background-color: #448AFF;
+  color: white;
+  border: none;
+}
+
+.technician-button:hover {
+  background-color: #003fbe;
+  cursor: pointer;
+}
+
+.service-center-button {
+  background-color: white;
+  color: #89b5ff;
+  border: 2px solid #448AFF;
+  cursor: pointer;
+}
+
+.service-center-button:hover {
+  background-color: #81afff5f;
+  color: #003fbe;
+  /* border: 2px solid #003fbe; */
+
+
+}
