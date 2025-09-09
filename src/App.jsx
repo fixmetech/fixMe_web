@@ -5,7 +5,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import LoginPage from "./pages/LoginPage";
-import HomePageUI from "./pages/HomePageUI";
+import HomePage from "./pages/HomePage";
 import RegistrationWizard from "./components/registration/RegistrationWizard";
 
 import AdminDashboard from "./pages/AdminDashboard";
@@ -76,7 +76,7 @@ function App() {
             path="/home"
             element={
               <AuthGuard requireAuth={false}>
-                <HomePageUI />
+                <HomePage />
               </AuthGuard>
             }
           />
@@ -87,7 +87,7 @@ function App() {
             path="/*"
             element={
               <div>
-                <HomePageUI />
+                <HomePage />
               </div>
             }
           />
