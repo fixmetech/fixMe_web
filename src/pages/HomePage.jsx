@@ -9,7 +9,7 @@ import Testimonials from '../components/home/Testimonials';
 import JoinTeam from '../components/home/JoinTeam';
 import MapSection from '../components/home/MapSection';
 
-const HomePageUI = () => {
+const HomePage = () => {
   return (
     <div className="home-page">
       <Header />
@@ -33,4 +33,4 @@ const HomePageUI = () => {
   );
 };
 
-export default HomePageUI;
+export default HomePage;
