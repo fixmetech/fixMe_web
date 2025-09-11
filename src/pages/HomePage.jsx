@@ -2,8 +2,12 @@ import React from 'react';
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
+
 import Header from '../components/home/Header';
 import Footer from '../components/home/Footer';
+
+import Hero from '../components/Hero';
+
 import AboutPage from '../components/AboutUs';
 import ContactPage from '../components/ContactUs';
 import NotFoundPage from './NotFountPage';
@@ -21,7 +25,7 @@ import MapSection from '../components/home/MapSection';
 const HomePage = () => {
   return (
     <div className="home-page">
-      <Header />
+
       <main>
         <HeroSection />
         <div id="services">
@@ -37,7 +41,9 @@ const HomePage = () => {
         <JoinTeam />
         <MapSection />
       </main>
+
       <Footer />
+
     </div>
   );
 };
