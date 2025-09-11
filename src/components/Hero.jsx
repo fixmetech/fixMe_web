@@ -1,70 +1,63 @@
-import React from 'react';
-import { Clock, Calendar, Shield, Star } from 'lucide-react';
+import React, { useState } from 'react';
+import './Hero.css';
+import { FaTools, FaUserTie, FaClipboardList, FaHeadset, FaCreditCard, FaChartLine } from 'react-icons/fa';
+import technicianImg from '../images/technician.jpg';
+import Users from './UserBox';
+import Services from './Services';
 
 const Hero = () => {
-  return (
-    <section className="bg-gradient-to-br from-blue-50 to-indigo-100 pt-16 pb-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-            Professional Repair Services
-            <span className="block text-blue-600">When You Need Them</span>
-          </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            From emergency roadside assistance to scheduled home repairs, our certified technicians 
-            are ready to help 24/7. Fast, reliable, and professional service you can trust.
-          </p>
+  const [showUsers, setShowUsers] = useState(false); // State to toggle UserBox
 
-          {/* Main CTAs */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <button className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
-              <div className="flex items-center justify-center">
-                <Clock className="h-5 w-5 mr-2" />
-                Request Instant Help
-              </div>
-            </button>
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
-              <div className="flex items-center justify-center">
-                <Calendar className="h-5 w-5 mr-2" />
-                Schedule a Service
-              </div>
-            </button>
+  const handleGetStarted = () => {
+    setShowUsers(true);
+    // Optional: Scroll to UserBox
+    setTimeout(() => {
+      const el = document.getElementById('user-box-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
+  return (
+    <div>
+      <div className="hero-container">
+        {/* Background slideshow & overlay */}
+        <div className="hero-bg"></div>
+        <div className="hero-overlay"></div>
+
+        <div className="hero-inner">
+          {/* Circle with icons */}
+          <div className="circle-container">
+            <img src={technicianImg} alt="Center" className="center-circle" />
+            <div className="orbit-container">
+              <div className="orbit orbit1"><FaTools /></div>
+              <div className="orbit orbit2"><FaUserTie /></div>
+              <div className="orbit orbit3"><FaClipboardList /></div>
+              <div className="orbit orbit4"><FaHeadset /></div>
+              <div className="orbit orbit5"><FaCreditCard /></div>     
+              <div className="orbit orbit6"><FaChartLine /></div>  
+            </div>
           </div>
 
-          {/* Trust Indicators */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Shield className="h-8 w-8 text-green-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">100K+</div>
-              <div className="text-gray-600">Repairs Completed</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Star className="h-8 w-8 text-yellow-500" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">4.9/5</div>
-              <div className="text-gray-600">Customer Rating</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Clock className="h-8 w-8 text-blue-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">{'< 30min'}</div>
-              <div className="text-gray-600">Response Time</div>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="bg-white p-4 rounded-full shadow-md mb-2">
-                <Shield className="h-8 w-8 text-purple-600" />
-              </div>
-              <div className="text-2xl font-bold text-gray-900">Licensed</div>
-              <div className="text-gray-600">& Insured</div>
-            </div>
+          {/* Text content */}
+          <div className="hero-content">
+            <h1>Join With Us</h1>
+            <p>Connecting technicians and customers with a seamless, centralized platform.</p>
+            <button onClick={handleGetStarted} className="hero-button">
+              Get Started →
+            </button>
           </div>
         </div>
       </div>
-    </section>
+
+      {/* Conditionally show UserBox */}
+      {showUsers && (
+        <div id="user-box-section">
+          <Users />
+        </div>
+      )}
+
+      <Services />
+    </div>
   );
 };
 

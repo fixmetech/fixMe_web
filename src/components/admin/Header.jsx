@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { 
   Menu, 
   Bell, 
@@ -10,11 +10,13 @@ import {
   Shield,
   Clock
 } from 'lucide-react';
+import useAuth from '../../hooks/useAuth';
 
 const Header = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const navigate = useNavigate();
 
   const notifications = [
     { id: 1, message: 'New user registration', time: '5 min ago', type: 'info' },
@@ -97,12 +99,12 @@ const Header = ({ onMenuClick }) => {
               className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100"
             >
               <img
-                src={user?.avatar}
+                src={user?.avatar || 'https://images.pexels.com/photos/1043471/pexels-photo-1043471.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&fit=crop'}
                 alt={user?.name}
                 className="h-8 w-8 rounded-full object-cover"
               />
               <div className="hidden md:block text-left">
-                <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                <p className="text-sm font-medium text-gray-900">{user?.userName}</p>
                 <p className="text-xs text-gray-500">{user?.role}</p>
               </div>
             </button>
@@ -114,13 +116,12 @@ const Header = ({ onMenuClick }) => {
                   <p className="text-xs text-gray-500">{user?.email}</p>
                 </div>
                 <div className="py-2">
-                  <button className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                  <button 
+                    onClick={() => navigate('/admin/profile')}
+                    className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                  >
                     <User className="h-4 w-4 mr-3" />
                     Profile
-                  </button>
-                  <button className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
-                    <Settings className="h-4 w-4 mr-3" />
-                    Settings
                   </button>
                   <button className="flex items-center w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
                     <Shield className="h-4 w-4 mr-3" />

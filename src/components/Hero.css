@@ -1,0 +1,193 @@
+/* Reset & Base */
+body, html, .hero-container {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  width: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Background Slideshow */
+.hero-bg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  animation: bgSlide 5s infinite alternate;
+  z-index: 0;
+}
+
+@keyframes bgSlide {
+  0% {
+    background-image: url('../images/homeimage.jpg');
+  }
+  100% {
+    background-image: url('../images/homeimage2.webp');
+  }
+}
+
+/* Overlay */
+.hero-overlay {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.6);
+  z-index: 1;
+}
+
+/* Layout */
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 0 40px;
+  gap: 60px;
+  flex-wrap: wrap;
+}
+
+/* Text content */
+.hero-content {
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 40px 30px;
+  border-radius: 12px;
+  max-width: 480px;
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.hero-content h1 {
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.hero-content p {
+  font-size: 18px;
+  margin-bottom: 30px;
+}
+
+.hero-button {
+  padding: 12px 28px;
+  background-color: #078bff;
+  color: #212529;
+  border-radius: 30px;
+  font-size: 16px;
+  text-decoration: none;
+  transition: background 0.2s ease;
+  display: inline-block;
+}
+
+.hero-button:hover {
+  background-color: #00bbe0;
+}
+
+/* Circle with icons */
+.circle-container {
+  position: relative;
+  width: 300px;
+  height: 300px;
+}
+
+/* Center image */
+.center-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 90px;
+  height: 90px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 4px solid white;
+  object-fit: cover;
+  z-index: 2;
+}
+
+/* Orbit container with animation */
+.orbit-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  animation: rotateOrbit 10s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes rotateOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Orbiting icons */
+.orbit {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background-color: #077fff;
+  color: #212529;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 10px rgba(10, 230, 230, 0.5);
+}
+
+/* Keep icons upright as they orbit */
+.orbit > * {
+  animation: counterRotate 12s linear infinite;
+}
+
+@keyframes counterRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Adjusted orbit icon positions for a circular layout */
+.orbit1 {
+  top: 0%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit2 {
+  top: 25%;
+  left: 90%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit3 {
+  top: 75%;
+  left: 90%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit4 {
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit5 {
+  top: 75%;
+  left: 10%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit6 {
+  top: 25%;
+  left: 10%;
+  transform: translate(-50%, -50%);
+}
