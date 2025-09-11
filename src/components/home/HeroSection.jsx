@@ -15,14 +15,14 @@ const HeroSection = () => {
             Connect with verified providers near you in real-time. Stress-free solutions, one tap away.
           </p>
           <div className="hero-buttons">
-            <a href="#" className="hero-btn hero-btn-google">
+            <a href="https://play.google.com/store/games?device=phone" className="hero-btn hero-btn-google">
               <i class="fa-brands fa-google-play"></i>
               <span className="btn-text">
                 <span className="small-text">GET IT ON</span>
                 <span className="large-text">Google Play</span>
               </span>
             </a>
-            <a href="#" className="hero-btn hero-btn-appstore">
+            <a href="https://www.apple.com/app-store/" className="hero-btn hero-btn-appstore">
               <i className="fab fa-apple hero-btn-icon"></i>
               <span className="btn-text">
                 <span className="small-text">Download on the</span>
