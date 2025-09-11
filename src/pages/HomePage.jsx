@@ -25,7 +25,7 @@ import MapSection from '../components/home/MapSection';
 const HomePage = () => {
   return (
     <div className="home-page">
-
+      <Header />
       <main>
         <HeroSection />
         <div id="services">
