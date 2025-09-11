@@ -2,12 +2,17 @@ import React from 'react';
 
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
+
+import Header from '../components/home/Header';
+import Footer from '../components/home/Footer';
+
 import Hero from '../components/Hero';
+
 import AboutPage from '../components/AboutUs';
 import ContactPage from '../components/ContactUs';
 import NotFoundPage from './NotFountPage';
 import UnauthorizedPage from './UnauthorizedPage';
-import Scrolling from '../components/ScrollingTab';
+
 import HeroSection from '../components/home/HeroSection';
 import ServicesSection from '../components/home/ServicesSection';
 import EmergencySteps from '../components/home/EmergencySteps';
@@ -36,7 +41,8 @@ const HomePage = () => {
         <JoinTeam />
         <MapSection />
       </main>
-      <Scrolling/>
+
+      <Footer />
 
     </div>
   );
