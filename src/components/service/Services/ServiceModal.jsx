@@ -12,7 +12,7 @@ const ServiceModal = ({ service, onClose, onSave }) => {
     duration: service?.duration || 30,
     serviceCategory : service?.serviceCategory  || SERVICE_CATEGORIES[0],
     tags: service?.tags || [],
-    images: service?.images || []
+    images: service?.image || []
   });
   const [tagInput, setTagInput] = useState("");
 
@@ -257,7 +257,7 @@ const ServiceModal = ({ service, onClose, onSave }) => {
                 if (file) {
                   setFormData({
                     ...formData,
-                    images: [file], // overwrite with only one file
+                    images: [file], 
                   });
                 }
               }}

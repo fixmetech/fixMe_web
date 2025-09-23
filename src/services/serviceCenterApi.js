@@ -169,74 +169,50 @@ class ServiceCenterApiService {
   }
 
   async editTask(id, taskData) {
-    const serviceCenterId = localStorage.getItem("serviceCenterId");
-
+    console.log(taskData);
+  
+    // Destructure `id` out, keep the rest
+    const { id:_, ...rest } = taskData;
+  
     const payload = {
-      ...taskData,
-      servicecenterid: serviceCenterId, 
+      ...rest,
+      servicecenterid: localStorage.getItem("serviceCenterId"),
     };
+  
+    console.log('pay', payload);
+  
     return this.request(`${this.getBasePath()}/calendar/task/${id}`, {
       method: 'PATCH',
       body: JSON.stringify(payload),
     });
   }
-
+  
   async getTasks() {
     return this.request(`${this.getBasePath()}/calendar/tasks`);
   }
 
-  // Services
-  // async addService(serviceData) {
-  //   const formData = new FormData();
-  //   // console.log(localStorage.getItem('serviceCenterId'));
-   
-
-  //   for (const key in serviceData) {
-  //     if(key === "images" && serviceData.images.length > 0) {
-  //       if(serviceData.images[0] instanceof File) {
-  //         formData.append("image", serviceData.images[0]);
-  //       }
-  //     } else if (Array.isArray(serviceData[key])) {
-  //       formData.append(key, JSON.stringify(serviceData[key]));
-  //     } else {
-  //       formData.append(key, serviceData[key]);
-  //     }
-
-  //     console.log(formData);
-  //     // console.log(getBasePath());
-  //   }
-  //   return this.request(`http://localhost:3000/api/service_center/fHwk2Vs5ChZpPYFR6FMUUSUTMu42/service`, {
-  //     method: 'POST',
-  //     body: formData,
-  //     header : { ...this.headers, 'Content-Type': undefined }
-  //   });
-    
-  // }
-
   async addService(serviceData) {  
-    const payload = {
-      servicecenterid: localStorage.getItem("serviceCenterId"),
-      serviceName: serviceData.serviceName,
-      description: serviceData.description,
-      price: serviceData.price,
-      duration: serviceData.duration,
-      serviceCategory: serviceData.serviceCategory,
-      tags: serviceData.tags || [],
-      image: serviceData.image // Can be a URL string
-    };
+    
+    const formData = new FormData();
+    formData.append("servicecenterid", localStorage.getItem("serviceCenterId"));
+    formData.append("serviceName", serviceData.serviceName);
+    formData.append("description", serviceData.description);
+    formData.append("price", serviceData.price);
+    formData.append("duration", serviceData.duration);
+    formData.append("serviceCategory", serviceData.serviceCategory);
+    formData.append("tags", JSON.stringify(serviceData.tags || [])); // convert array to string
+
+    if (serviceData.images && serviceData.image[0]) {
+      formData.append("serviceImage", serviceData.images[0]); // append file
+    }
   
-    console.log("Sending payload:", payload);
+    console.log("Sending payload:", formData);
   
     return this.request(`${this.getBasePath()}/service`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.headers
-      },
-      body: JSON.stringify(payload)
+      body: formData,
     });
   }
-  
 
   async editService(id, serviceData) {
     // console.log("sirviceid", id);
@@ -253,7 +229,7 @@ class ServiceCenterApiService {
       formData.append("duration", serviceData.duration);
       formData.append("serviceCategory", serviceData.serviceCategory);
       formData.append("tags", JSON.stringify(serviceData.tags));
-      formData.append("image", serviceData.images[0]);
+      formData.append("serviceImage", serviceData.images[0]);
   
       return this.request(`${this.getBasePath()}/service/${id}`, {
         method: "PATCH",
@@ -277,7 +253,6 @@ class ServiceCenterApiService {
       });
     }
   }
-  
   
   async getServices() {
     return this.request(`${this.getBasePath()}/service`);

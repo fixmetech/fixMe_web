@@ -87,10 +87,25 @@ const Calendar = ({ appointments, onEdit, onDelete }) => {
     <div className="p-3">
       {/* Header */}
       <div className="mb-6 flex justify-between items-center">
+        
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Calendar</h1>
           <p className="text-gray-600">View and manage appointments in calendar format</p>
         </div>
+        
+      {/* Status Legend */}
+      <div className="mt-6 bg-white rounded-xl shadow-sm border p-4">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Guide</h3>
+        <div className="flex flex-wrap gap-4">
+          {Object.entries(STATUS_COLORS).map(([status, colors]) => (
+            <div key={status} className="flex items-center space-x-2">
+              <div className={`w-3 h-3 rounded-full ${colors.bg} border ${colors.border}`}></div>
+              <span className={`text-sm ${colors.text}`}>{status.charAt(0).toUpperCase() + status.slice(1)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
         <div className="flex space-x-2">
           <button onClick={previousMonth} className="p-1 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
             <ChevronLeft className="w-5 h-5" />
@@ -109,20 +124,6 @@ const Calendar = ({ appointments, onEdit, onDelete }) => {
           ))}
         </div>
         <div className="grid grid-cols-7">{renderCalendarDays()}</div>
-      </div>
-
-      {/* Status Legend */}
-      {/* Status Legend */}
-      <div className="mt-6 bg-white rounded-xl shadow-sm border p-4">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Status Guide</h3>
-        <div className="flex flex-wrap gap-4">
-          {Object.entries(STATUS_COLORS).map(([status, colors]) => (
-            <div key={status} className="flex items-center space-x-2">
-              <div className={`w-3 h-3 rounded-full ${colors.bg} border ${colors.border}`}></div>
-              <span className={`text-sm ${colors.text}`}>{status.charAt(0).toUpperCase() + status.slice(1)}</span>
-            </div>
-          ))}
-        </div>
       </div>
 
     </div>

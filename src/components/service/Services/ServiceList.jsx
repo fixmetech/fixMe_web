@@ -4,9 +4,11 @@ import { useServices } from '../../../hooks/useServiceCenterApi';
 import { formatCurrency } from '../../../utils/helpers';
 import ServiceModal from './ServiceModal';
 import defaultserviceImage from '../../../images/serviecenter.jpg';
+import CommonPopup, { usePopup } from "../../CommonPopUp";
 
 const ServiceList = () => {
   const { services,fetchServices, loading, error, deleteService } = useServices();
+  const { popup, hidePopup, crud, confirm, showInfo } = usePopup();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [showModal, setShowModal] = useState(false);
@@ -18,9 +20,6 @@ const ServiceList = () => {
   }, []);
 
   const serice = services;
-  console.log(serice);
-
-  
 
   const categories = Array.from(new Set(services.map(service => service.serviceCategory)));
 
@@ -43,21 +42,34 @@ const ServiceList = () => {
   };
 
   const handleDelete = async (serviceId) => {
-    if (window.confirm('Are you sure you want to delete this service?')) {
-      const result = await deleteService(serviceId);
-      if (result.success) 
-      {
-        await fetchServices(); // refresh services
-      } 
-        else 
-      {
-        alert('Failed to delete service: ' + result.error);
+    confirm(
+      "Are you sure you want to delete this service?",
+      async () => {
+        try {
+          const response = await deleteService(serviceId);
+          if (response.success) {
+            await fetchServices(); 
+            crud.deleted("Service");
+          } else {
+            crud.failed("Delete service", response.message);
+          }
+        } catch (error) {
+          console.error(error);
+          crud.failed("Delete service", error.message);
+        }
+      },
+      () => {
+        showInfo("Delete cancelled");
       }
-    }
+    );
   };
   
   return (
     <div className="p-6">
+       {/* Popup */}
+       {popup.show && (
+        <CommonPopup {...popup} onClose={hidePopup} />
+      )}
       <div className="mb-8">
         <div className="flex justify-between items-center">
           <div>
@@ -110,7 +122,7 @@ const ServiceList = () => {
             className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
           >
            <img
-              src={service.images && service.images.length > 0 ? service.images[0] : defaultserviceImage}
+              src={service.image ? service.image : defaultserviceImage}
               className="w-full h-48 object-cover"
           />
             <div className="p-6">
