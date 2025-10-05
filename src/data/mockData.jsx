@@ -92,7 +92,7 @@ export const mockServices = [
     category: 'Automotive',
     tags: ['diagnostic', 'engine', 'computer'],
     images: [
-      'https://images.pexels.com/photos/3806248/pexels-photo-3806248.jpeg?auto=compress&cs=tinysrgb&w=400',
+      'https://images.pexels.com/photos/8985606/pexels-photo-8985606.jpeg?auto=compress&cs=tinysrgb&w=400',
     ],
     isActive: true,
     requiredResources: ['Diagnostic Equipment', 'Technician'],

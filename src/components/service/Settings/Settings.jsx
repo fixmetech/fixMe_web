@@ -46,7 +46,7 @@ const Settings = () => {
   const tabs = [
     { id: 'notifications', name: 'Notifications', icon: Bell },
     { id: 'security', name: 'Change Password', icon: Key },
-    { id: 'dangerous', name: 'Danger Zone', icon: AlertTriangle }
+    { id: 'dangerous', name: 'Danger Zone', icon: AlertTriangle } 
   ];
 
   const inputStyle = "w-full border border-gray-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 rounded px-3 py-2 text-sm bg-white text-gray-800";
