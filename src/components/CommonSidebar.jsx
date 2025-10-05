@@ -17,6 +17,7 @@ import {
   UserCheck,
   AlertTriangle,
   Award,
+  Star,
 } from "lucide-react";
 import { logoutUser } from "../store/slices/authSlice";
 
@@ -67,8 +68,7 @@ const CommonSidebar = ({ isOpen, onClose, role }) => {
         },
         { icon: Clock, label: "Calendar", path: "/service/calendar" },
         { icon: Wrench, label: "Services", path: "/service/services" },
-        { icon: User, label: "Customers", path: "/service/customers" },
-        { icon: BarChart3, label: "Analytics", path: "/service/analytics" },
+        { icon: Star, label: "Feedback & Reviews", path: "/service/feedback" },
         { icon: MapPin, label: "Business Profile", path: "/service/profile" },
         { icon: Settings, label: "Settings", path: "/service/settings" },
       ];

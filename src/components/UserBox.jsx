@@ -64,7 +64,7 @@ const UserBox = () => {
       mobileImg: web,
       showPlaystore: false,
       ctaText: 'Register Now',
-      link: 'http://localhost:5173/signup',
+      link: 'http://localhost:5173/register',
     },
   ];
 
@@ -117,7 +117,7 @@ const UserBox = () => {
               onMouseEnter={() => setActiveCard(index)}
             >
               {/* Left Content */}
-              <div className="md:w-[62%] p-4 flex flex-col justify-between space-y-3">
+              <div className="md:w-[62%] md:h-[30%] p-2 flex flex-col justify-between space-y-1">
                 {/* Header */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">

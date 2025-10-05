@@ -1,23 +1,34 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus, Search, Edit, Trash2, DollarSign, Clock, Tag } from 'lucide-react';
-import { useServices } from '../../../hooks/useService';
+import { useServices } from '../../../hooks/useServiceCenterApi';
 import { formatCurrency } from '../../../utils/helpers';
 import ServiceModal from './ServiceModal';
+import defaultserviceImage from '../../../images/serviecenter.jpg';
 
 const ServiceList = () => {
-  const { services, deleteService } = useServices();
+  const { services,fetchServices, loading, error, deleteService } = useServices();
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [showModal, setShowModal] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
 
-  const categories = Array.from(new Set(services.map(service => service.category)));
+  // Fetch services n component mount
+  useEffect(() => {
+   fetchServices();
+  }, []);
+
+  const serice = services;
+  console.log(serice);
+
+  
+
+  const categories = Array.from(new Set(services.map(service => service.serviceCategory)));
 
   const filteredServices = services.filter(service => {
     const matchesSearch =
-      service.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      service.serviceName.toLowerCase().includes(searchTerm.toLowerCase()) ||
       service.description.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === 'all' || service.category === categoryFilter;
+    const matchesCategory = categoryFilter === 'all' || service.serviceCategory === categoryFilter;
     return matchesSearch && matchesCategory;
   });
 
@@ -31,12 +42,20 @@ const ServiceList = () => {
     setShowModal(false);
   };
 
-  const handleDelete = (serviceId) => {
+  const handleDelete = async (serviceId) => {
     if (window.confirm('Are you sure you want to delete this service?')) {
-      deleteService(serviceId);
+      const result = await deleteService(serviceId);
+      if (result.success) 
+      {
+        await fetchServices(); // refresh services
+      } 
+        else 
+      {
+        alert('Failed to delete service: ' + result.error);
+      }
     }
   };
-
+  
   return (
     <div className="p-6">
       <div className="mb-8">
@@ -90,17 +109,14 @@ const ServiceList = () => {
             key={service.id}
             className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
           >
-            {service.images.length > 0 && (
-              <img
-                src={service.images[0]}
-                alt={service.name}
-                className="w-full h-48 object-cover"
-              />
-            )}
+           <img
+              src={service.images && service.images.length > 0 ? service.images[0] : defaultserviceImage}
+              className="w-full h-48 object-cover"
+          />
             <div className="p-6">
               <div className="flex items-start justify-between mb-3">
                 <h3 className="text-lg font-semibold text-gray-900 line-clamp-2">
-                  {service.name}
+                  {service.serviceName}
                 </h3>
                 <div className="flex items-center space-x-1">
                   <button
@@ -124,8 +140,7 @@ const ServiceList = () => {
 
               <div className="space-y-2 mb-4">
                 <div className="flex items-center space-x-2 text-sm text-gray-600">
-                  <DollarSign className="w-4 h-4" />
-                  <span className="font-semibold text-gray-900">{formatCurrency(service.price)}</span>
+                  <span className="font-semibold text-gray-900">Rs. {service.price}</span>
                 </div>
                 <div className="flex items-center space-x-2 text-sm text-gray-600">
                   <Clock className="w-4 h-4" />
@@ -133,7 +148,7 @@ const ServiceList = () => {
                 </div>
                 <div className="flex items-center space-x-2 text-sm text-gray-600">
                   <Tag className="w-4 h-4" />
-                  <span>{service.category}</span>
+                  <span>{service.serviceCategory}</span>
                 </div>
               </div>
 
@@ -182,6 +197,7 @@ const ServiceList = () => {
         <ServiceModal
           service={selectedService}
           onClose={closeModal}
+          onSave = {fetchServices}
         />
       )}
     </div>

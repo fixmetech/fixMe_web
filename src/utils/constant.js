@@ -28,12 +28,12 @@ export const APPOINTMENT_STATUS = {
   
   // Tailwind CSS classes for status background and text colors (used in UI badges/tags)
   export const STATUS_COLORS = {
-    pending: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-    confirmed: 'bg-blue-100 text-blue-800 border-blue-200',
-    completed: 'bg-green-100 text-green-800 border-green-200',
-    cancelled: 'bg-red-100 text-red-800 border-red-200'
+    pending: { bg: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-500' },
+    confirmed: { bg: 'bg-yellow-100', text: 'text-yellow-800', border: 'border-yellow-500' },
+    completed: { bg: 'bg-green-100', text: 'text-green-800', border: 'border-green-500' },
+    cancelled: { bg: 'bg-red-100', text: 'text-red-800', border: 'border-red-500' }
   };
-  
+    
   // Tailwind CSS classes for status badges (solid background colors)
   export const STATUS_BADGE_COLORS = {
     pending: 'bg-yellow-500',
