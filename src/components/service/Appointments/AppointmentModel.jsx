@@ -3,44 +3,27 @@ import { nanoid } from 'nanoid';
 import { X, Save } from 'lucide-react';
 import { useAppointments, useServices } from '../../../hooks/useServiceCenterApi';
 import { formatDate } from '../../../utils/helpers';
-import CommonPopup, { usePopup } from '../../CommonPopUp';
+import { usePopup } from '../../CommonPopupProvider'; 
 
-const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
+const AppointmentModel = ({ appointment, onClose, onRefresh }) => {
   const isAddMode = appointment?.mode === 'add';
-
   const { editAppointment, addAppointment, oldCustomers, fetchOldCustomers } = useAppointments();
   const { services, fetchServices } = useServices();
-  const { popup, hidePopup, showSuccess, showError, crud } = usePopup();
 
-  
+  //  Use popup context
+  const { showSuccess, showError } = usePopup();
+
   useEffect(() => {
-    if (isAddMode) {
-      fetchOldCustomers();
-    }
+    if (isAddMode) fetchOldCustomers();
     fetchServices();
   }, []);
 
-  console.log('oldcustomer', oldCustomers);
-
-  // Customer type (only used in add mode)
   const [customerType, setCustomerType] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState('');
-
-  // customer fields
-  const [firstName, setFirstName] = useState(
-    isAddMode ? '' : appointment?.customerName?.split(' ')[0] || ''
-  );
-  const [lastName, setLastName] = useState(
-    isAddMode ? '' : appointment?.customerName?.split(' ')[1] || ''
-  );
-  const [customerEmail, setCustomerEmail] = useState(
-    isAddMode ? '' : appointment?.email || ''
-  );
-  const [customerPhone, setCustomerPhone] = useState(
-    isAddMode ? '' : appointment?.phoneNumber || ''
-  );
-
-  // appointment fields
+  const [firstName, setFirstName] = useState(isAddMode ? '' : appointment?.customerName?.split(' ')[0] || '');
+  const [lastName, setLastName] = useState(isAddMode ? '' : appointment?.customerName?.split(' ')[1] || '');
+  const [customerEmail, setCustomerEmail] = useState(isAddMode ? '' : appointment?.email || '');
+  const [customerPhone, setCustomerPhone] = useState(isAddMode ? '' : appointment?.phoneNumber || '');
   const [serviceName, setServiceName] = useState(appointment?.serviceName || '');
   const [duration, setDuration] = useState(appointment?.duration || '');
   const [date, setDate] = useState(appointment?.date || '');
@@ -49,7 +32,6 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
   const [notes, setNotes] = useState(appointment?.notes || '');
   const [serviceId, setServiceId] = useState(appointment?.serviceid || '');
 
-  // handle service selection
   const handleServiceChange = (e) => {
     const selected = services.find((s) => s.serviceName === e.target.value);
     if (selected) {
@@ -59,7 +41,6 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
     }
   };
 
-  // handle save
   const handleSave = async () => {
     let customerData = {};
 
@@ -105,28 +86,26 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
       if (isAddMode) {
         const result = await addAppointment(appointmentData);
         if (result.success) {
-          crud.added("Appointment");
-          onRefresh?.();  
+          showSuccess("Appointment created successfully!");
+          onRefresh?.();
           onClose();
         } else {
-          crud.failed("Create appointment", result.error);
+          showError(result.error || "Failed to create appointment!");
         }
       } else {
         const result = await editAppointment(appointment.id, appointmentData);
         if (result.success) {
-          crud.updated("Appointment");
-          onRefresh?.();   
+          showSuccess("Appointment updated successfully!");
+          onRefresh?.();
           onClose();
         } else {
-          crud.failed("Update appointment", result.error);
+          showError(result.error || "Failed to update appointment!");
         }
       }
     } catch (err) {
       console.error("Save error:", err);
       showError("Something went wrong!");
     }
-
-    onClose();
   };
 
   if (!appointment) return null;
@@ -134,14 +113,7 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
   return (
     <div className="fixed inset-0 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-      {popup.show && (
-            <CommonPopup
-              message={popup.message}
-              type={popup.type}
-              onClose={hidePopup}
-              position="top-right"
-            />
-        )}
+        {/*  No need to manually render <CommonPopup /> */}
         
         {/* Header */}
         <div className="flex justify-between items-center px-6 py-4 border-b">
@@ -155,7 +127,7 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
 
         {/* Body */}
         <div className="p-6 space-y-6">
-          {/* Add Mode: Customer Type */}
+          {/* Customer Type */}
           {isAddMode && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -173,7 +145,7 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
             </div>
           )}
 
-          {/* Add Mode: Old Customer */}
+          {/* Old Customer */}
           {isAddMode && customerType === 'old' && (
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -198,7 +170,7 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
             </div>
           )}
 
-          {/* Add Mode: New Customer  OR  Edit Mode: Always show customer fields */}
+          {/* Customer Details */}
           {((isAddMode && customerType === 'new') || !isAddMode) && (
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -240,7 +212,7 @@ const AppointmentModel = ({ appointment, onClose, onRefresh}) => {
             </div>
           )}
 
-          {/* Appointment Details */}
+          {/* Service */}
           <div>
             <label className="block text-sm font-medium">Service</label>
             <select
