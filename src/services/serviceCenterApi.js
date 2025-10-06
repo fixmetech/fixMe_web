@@ -1,3 +1,5 @@
+import { formatDate } from "date-fns";
+
 // ServiceCenter API service for connecting to fixme_server backend
 const API_BASE_URL = 'http://localhost:3000/api/service_center';
 
@@ -10,12 +12,12 @@ class ServiceCenterApiService {
   }
 
   
-    // Set service center authentication headers
-    setAuth(serviceCenterId, serviceCenterEmail) 
-    {
-      this.headers['serviceCenterId'] = serviceCenterId;
-      this.headers['serviceCenterEmail'] = serviceCenterEmail;
-    }
+  // Set service center authentication headers
+  setAuth(serviceCenterId, serviceCenterEmail) 
+  {
+    this.headers['serviceCenterId'] = serviceCenterId;
+    this.headers['serviceCenterEmail'] = serviceCenterEmail;
+  }
 
   getBasePath() {
     const id = localStorage.getItem('serviceCenterId');
@@ -89,9 +91,6 @@ class ServiceCenterApiService {
   async editAppointment(id, appointmentData) {
     const serviceCenterId = localStorage.getItem("serviceCenterId");
     
-    console.log(serviceCenterId);
-    console.log(id);
-
     const payload = {
       ...appointmentData,
       servicecenterid: serviceCenterId, 
@@ -125,7 +124,6 @@ class ServiceCenterApiService {
     });
   }
   
-
   async deleteAppointment(id) {
     return this.request(`${this.getBasePath()}/appointment/${id}`, {
       method: 'DELETE' });
@@ -136,6 +134,7 @@ class ServiceCenterApiService {
   }
 
   async addAppointment(appointmentData) {
+    console.log('as',appointmentData);
     const appointmentDetails = {
       ...appointmentData,
       servicecenterid : localStorage.getItem("serviceCenterId"),
@@ -202,7 +201,7 @@ class ServiceCenterApiService {
     formData.append("serviceCategory", serviceData.serviceCategory);
     formData.append("tags", JSON.stringify(serviceData.tags || [])); // convert array to string
 
-    if (serviceData.images && serviceData.image[0]) {
+    if (serviceData.images && serviceData.images[0]) {
       formData.append("serviceImage", serviceData.images[0]); // append file
     }
   
@@ -300,6 +299,53 @@ class ServiceCenterApiService {
     return this.request(`${this.getBasePath()}/profile`, {
       method: 'PATCH',
       body: JSON.stringify(profileData),
+    });
+  }
+
+  // Profile Image 
+  //upload profile image
+  async uploadProfileImage(file)
+  {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    console.log('formdata', formData);
+
+    return this.request(`${this.getBasePath()}/profile/images`,{
+      method: "POST",
+      body: formData,
+    });
+  }
+
+  //get profile image
+  async getProfileImage()
+  {
+    return this.request(`${this.getBasePath()}/profile/images`);
+  }
+
+  //edit profile image
+  async editProfileImage(oldFilePath, newFile) 
+  {
+    const formatDate = new FormData();
+    formatDate.append("image", newFile);
+    formatDate.append("oldFilePath", oldFilePath);
+
+    return this.request(`${this.getBasePath()}/profile/images`,{
+      method: "PATCH",
+      body: formData,
+    });
+  }
+
+  //delete profile image
+  async deleteProfileImage(filePath) 
+  {
+    return this.request(`${this.getBasePath()}/profile/images`,{
+      method: "DELETE",
+      body: JSON.stringify({ filePath }),
+      headers: {
+        "Content-Type": "application/json",
+        ...this.headers,
+      }
     });
   }
 
