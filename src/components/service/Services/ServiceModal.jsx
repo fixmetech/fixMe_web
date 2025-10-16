@@ -2,17 +2,20 @@ import React, { useState } from "react";
 import { X, Save, Upload, Tag, Clock } from "lucide-react";
 import { useServices } from "../../../hooks/useServiceCenterApi";
 import { SERVICE_CATEGORIES } from "../../../utils/constant";
+import { usePopup } from "../../CommonPopupProvider"; // use popup
 
 const ServiceModal = ({ service, onClose, onSave }) => {
   const { addService, editService } = useServices();
+  const { showSuccess, showError } = usePopup(); // popup hooks
+
   const [formData, setFormData] = useState({
     serviceName: service?.serviceName || "",
     description: service?.description || "",
     price: service?.price || 0,
     duration: service?.duration || 30,
-    serviceCategory : service?.serviceCategory  || SERVICE_CATEGORIES[0],
+    serviceCategory: service?.serviceCategory || SERVICE_CATEGORIES[0],
     tags: service?.tags || [],
-    images: service?.images || []
+    images: service?.images || [],
   });
   const [tagInput, setTagInput] = useState("");
 
@@ -23,21 +26,16 @@ const ServiceModal = ({ service, onClose, onSave }) => {
         ? await editService(service.id, formData)
         : await addService(formData);
 
-      if (result.success) 
-      {
-        if (onSave) onSave();
-        onClose(); // Close modal only on success
-      } 
-        else 
-      {
-        console.error('Failed to save service:', result.error);
-        alert('Failed to save service: ' + result.error);
+      if (result.success) {
+        showSuccess(`Service ${service ? "updated" : "created"} successfully`);
+        if (onSave) await onSave(); // refresh service list
+        onClose();
+      } else {
+        showError(result.error || "Failed to save service");
       }
-    } 
-      catch (error) 
-    {
-      console.error('Error during submission:', error);
-      alert('An unexpected error occurred. Please try again.');
+    } catch (error) {
+      console.error("Error during submission:", error);
+      showError("An unexpected error occurred. Please try again.");
     }
   };
 
@@ -257,7 +255,7 @@ const ServiceModal = ({ service, onClose, onSave }) => {
                 if (file) {
                   setFormData({
                     ...formData,
-                    images: [file], // overwrite with only one file
+                    images: [file], 
                   });
                 }
               }}

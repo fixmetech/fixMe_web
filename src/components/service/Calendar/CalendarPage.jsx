@@ -2,9 +2,11 @@ import React, { useState, useEffect } from 'react';
 import Calendar from './Calendar';
 import { Plus } from 'lucide-react';
 import { useServices, useCalendar, useAppointments } from '../../../hooks/useServiceCenterApi';
+import CommonPopup, { usePopup } from "../../CommonPopUp";
 
 export default function CalendarPage() {
   const [showModal, setShowModal] = useState(false);
+  const { popup, hidePopup, crud, confirm, showInfo } = usePopup();
 
   //hooks
   const { tasks, fetchTasks, addTask, editTask , deleteTask} = useCalendar();
@@ -100,6 +102,8 @@ export default function CalendarPage() {
 
   // Edit a task
 const handleEdit = (task) => {
+  console.log('task',task);
+
   setFormData({
     serviceName: task.serviceName,
     customerName: task.customerName,
@@ -113,54 +117,58 @@ const handleEdit = (task) => {
 };
 
 // Delete a task
-const handleDelete = async (id) => {
-  if (!window.confirm("Are you sure you want to delete this task?")) return;
-
-  try {
-    // Call your backend delete API
-    const response = await deleteTask(id); // You need to implement this hook/API
-    if (response.success) {
-      // Remove the task locally
-      setCalendarEvents(prev => prev.filter(event => event.id !== id));
-      alert("Task deleted successfully!");
-    } else {
-      alert("Failed to delete task: " + response.message);
+const handleDelete = (id) => {
+  confirm(
+    "Are you sure you want to delete this task?",
+    async () => {
+      try {
+        const response = await deleteTask(id);
+        if (response.success) {
+          setCalendarEvents(prev => prev.filter(event => event.id !== id));
+          crud.deleted("Task");
+        } else {
+          crud.failed("Delete task", response.message);
+        }
+      } catch (error) {
+        console.error(error);
+        crud.failed("Delete task", error.message);
+      }
+    },
+    () => {
+      showInfo("Delete cancelled");
     }
-  } catch (error) {
-    console.error(error);
-    alert("Error deleting task");
-  }
+  );
 };
 
-
 const handleSave = async () => {
-  // Validate required fields first
-  if (!formData.serviceName || !formData.customerName || !formData.date || !formData.time) {
-    alert("Please fill all required fields");
-    return;
-  }
-
   try {
     if (formData.id) {
+      console.log('formdata', formData);
       // EDIT MODE: Update existing task
-      const response = await editTask(formData); // implement this in your hook/API
-      if (response.success) {
+      const response = await editTask(formData.id, formData); // implement this in your hook/API
+      if (response.success) 
+      {
         // Update local state
         setCalendarEvents(prev =>
           prev.map(ev => (ev.id === formData.id ? { ...formData, type: "task" } : ev))
         );
-        alert("Task updated successfully!");
+        crud.updated("Task");
       } else {
-        alert("Failed to update task: " + response.message);
+        crud.failed("Update task", response.message);
       }
-    } else {
+    } 
+    else 
+    {
       // ADD MODE: Add new task
       const response = await addTask(formData);
-      if (response.success) {
+      if (response.success) 
+      {
         setCalendarEvents(prev => [...prev, { ...formData, id: response.data.id, type: "task" }]);
-        alert("Task saved successfully!");
-      } else {
-        alert("Failed to save task: " + response.message);
+        crud.added("Task");
+      } 
+      else 
+      {
+        crud.failed("Save task", response.message);
       }
     }
 
@@ -174,14 +182,22 @@ const handleSave = async () => {
       status: '',
       id: undefined
     });
-  } catch (error) {
+  } 
+  catch (error) 
+  {
     console.error("Error saving task:", error);
-    alert("An error occurred while saving task");
+    crud.failed("Save task", error.message);
   }
 };
   
   return (
     <div className="relative">
+
+      {/* Popup */}
+      {popup.show && (
+        <CommonPopup {...popup} onClose={hidePopup} />
+      )}
+
       {/* Add Task Button */}
       <div className="flex justify-end p-1">
         <button

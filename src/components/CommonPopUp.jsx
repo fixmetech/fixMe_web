@@ -1,6 +1,6 @@
 // components/CommonPopup.jsx
 import React, { useEffect } from "react";
-import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from "lucide-react";
+import { X, CheckCircle, AlertCircle, Info, AlertTriangle, Trash2 } from "lucide-react";
 
 const CommonPopup = ({ 
   message, 
@@ -9,20 +9,22 @@ const CommonPopup = ({
   duration = 5000, 
   position = "top-right",
   showIcon = true,
-  autoClose = true 
+  autoClose = true,
+  onConfirm,   
+  onCancel     
 }) => {
   // Don't render if no message
   if (!message) return null;
 
-  // Auto close functionality
+  // Auto close functionality (disabled for confirm type)
   useEffect(() => {
-    if (autoClose && duration > 0) {
+    if (autoClose && type !== "confirm" && duration > 0) {
       const timer = setTimeout(() => {
         onClose();
       }, duration);
       return () => clearTimeout(timer);
     }
-  }, [autoClose, duration, onClose]);
+  }, [autoClose, duration, type, onClose]);
 
   // Define styles based on type
   const getPopupStyles = () => {
@@ -47,6 +49,13 @@ const CommonPopup = ({
           text: "text-yellow-800",
           icon: AlertTriangle,
           iconColor: "text-yellow-500"
+        };
+      case "confirm":
+        return {
+          bg: "bg-white border-gray-300",
+          text: "text-gray-800",
+          icon: Trash2,
+          iconColor: "text-red-500"
         };
       case "info":
       default:
@@ -99,17 +108,40 @@ const CommonPopup = ({
           )}
           <div className="flex-1">
             <p className="text-sm font-medium leading-relaxed">{message}</p>
+
+            {type === "confirm" && (
+              <div className="flex justify-end gap-2 mt-3">
+                <button
+                  onClick={onCancel || onClose}
+                  className="px-3 py-1 text-sm border rounded-lg hover:bg-gray-100"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => {
+                    if (onConfirm) onConfirm();
+                    onClose();
+                  }}
+                  className="px-3 py-1 text-sm text-white bg-red-500 rounded-lg hover:bg-red-600"
+                >
+                  Confirm
+                </button>
+              </div>
+            )}
           </div>
-          <button
-            onClick={onClose}
-            className={`
-              ${styles.text} hover:opacity-70 
-              flex-shrink-0 transition-opacity duration-200
-            `}
-            aria-label="Close notification"
-          >
-            <X size={18} />
-          </button>
+
+          {type !== "confirm" && (
+            <button
+              onClick={onClose}
+              className={`
+                ${styles.text} hover:opacity-70 
+                flex-shrink-0 transition-opacity duration-200
+              `}
+              aria-label="Close notification"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
       </div>
     </div>
@@ -121,7 +153,9 @@ export const usePopup = () => {
   const [popup, setPopup] = React.useState({
     show: false,
     message: "",
-    type: "info"
+    type: "info",
+    onConfirm: null,
+    onCancel: null
   });
 
   const showPopup = (message, type = "info", options = {}) => {
@@ -143,6 +177,11 @@ export const usePopup = () => {
   const showWarning = (message, options = {}) => showPopup(message, "warning", options);
   const showInfo = (message, options = {}) => showPopup(message, "info", options);
 
+  // Confirmation popup
+  const confirm = (message, onConfirm, onCancel) => {
+    showPopup(message, "confirm", { autoClose: false, onConfirm, onCancel });
+  };
+
   // Predefined messages for CRUD operations
   const crud = {
     added: (item = "Item") => showSuccess(`${item} added successfully!`),
@@ -163,6 +202,7 @@ export const usePopup = () => {
     showError,
     showWarning,
     showInfo,
+    confirm,
     crud
   };
 };

@@ -151,6 +151,51 @@ export const useServices = () => {
   return { services, loading, error, fetchServices, fetchServiceById, addService, editService, deleteService };
 };
 
+//service center image control hooks
+
+export const useProfileImages = () => {
+  const [images, setImages] = useState([]);
+  const {loading, error, apiCall} = useServiceCenterApi();
+
+  const fetchImages = async() => {
+    const result = await apiCall(serviceCenterApi.getProfileImage.bind(serviceCenterApi));
+    if (result.success) setImages(result.data.images);
+    return result;
+  };
+
+  const uploadImage = async(file) => {
+    console.log('file', file);
+    const result = await apiCall(serviceCenterApi.uploadProfileImage.bind(serviceCenterApi, file));
+    console.log('result', result);
+    if(result.success) {
+      setImages(prev => [...prev, { url: result.data.url }]);
+    }
+    return result;
+  }
+
+  const editImage = async(oldFilePath, newFile) => {
+    const result = await apiCall(serviceCenterApi.editProfileImage.bind(serviceCenterApi, newFile));
+    if(result.success)
+    {
+      setImages(prev => {
+        prev.map(img => img.filePath === oldFilePath ? { url: result.data.url } : img)
+      });
+    }
+    return result;
+  };
+
+  const deleteImage = async (filePath) => {
+    const result = await apiCall(serviceCenterApi.deleteProfileImage.bind(serviceCenterApi), filePath);
+    if (result.success) 
+    {
+      setImages(prev => prev.filter(img => img.filePath !== filePath));
+    }
+    return result;
+  }
+
+  return {images, loading, error, deleteImage, editImage, uploadImage, fetchImages };
+}
+
 // Calendar management hook
 export const useCalendar = () => {
   const [tasks, setTasks] = useState([]);
@@ -212,6 +257,7 @@ export const useAppointments = () => {
   const addAppointment = async (appointment) => apiCall(serviceCenterApi.addAppointment.bind(serviceCenterApi), appointment);
   const editAppointment = async (id, appointment) => apiCall(serviceCenterApi.editAppointment.bind(serviceCenterApi), id, appointment);
   const changeStatus = async (id, statusDetails) => apiCall(serviceCenterApi.changeStatus.bind(serviceCenterApi),id, statusDetails);
+  const deleteAppointment = async(id) => apiCall(serviceCenterApi.deleteAppointment.bind(serviceCenterApi),id);
 
   // --- Derived values ---
   const todayAppointments = appointments.filter(app => {
@@ -279,6 +325,7 @@ export const useAppointments = () => {
     todayPendingCount,
     editAppointment,
     addAppointment,
+    deleteAppointment,
     changeStatus
   };
 };

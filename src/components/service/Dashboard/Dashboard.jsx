@@ -1,15 +1,15 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Calendar,
   Clock,
   Coins,
   Users,
-  TrendingUp,
   AlertCircle,
 } from "lucide-react";
 import { useAppointments } from "../../../hooks/useServiceCenterApi";
 import StatsCard from "./StatsCard";
 import DashboardCard from "./DashboardCard";
+import { usePopup } from "../../CommonPopupProvider"; //import popup
 
 const Dashboard = () => {
   const {
@@ -19,14 +19,37 @@ const Dashboard = () => {
     todayPendingCount,
     customerCount,
     fetchAppointments,
+    changeStatus
   } = useAppointments();
+  
+  const { showSuccess, showError } = usePopup(); // use popup hooks
 
   // fetch data on mount
   useEffect(() => {
     fetchAppointments();
   }, []);
 
-  console.log('today', todayTotalCount);
+  const handleStatusUpdate = async (apt, newStatus) => {
+    try {
+      const updatedAppointment = {
+        status: newStatus,
+        serviceid: apt.serviceid,
+        customerid: apt.userid,
+        appointmentid: apt.id,
+        servicecenterid: apt.servicecenterid,
+      };
+      const result = await changeStatus(apt.id, updatedAppointment);
+      if (result.success) {
+        fetchAppointments(); // refresh appointments
+        showSuccess(`Appointment ${newStatus}`); // show success popup
+      } else {
+        showError(result.error || "Failed to update appointment status"); // show error popup
+      }
+    } catch (error) {
+      console.error("Error updating appointment status:", error);
+      showError("Failed to update appointment status"); // show error popup
+    }
+  };
 
   const stats = [
     {
@@ -159,10 +182,16 @@ const Dashboard = () => {
                     </p>
                   </div>
                   <div className="flex space-x-2">
-                    <button className="px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition-colors">
+                    <button
+                      className="px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition-colors"
+                      onClick={() => handleStatusUpdate(appointment, "confirmed")}
+                    >
                       Accept
                     </button>
-                    <button className="px-3 py-1 bg-red-600 text-white text-xs rounded-lg hover:bg-red-700 transition-colors">
+                    <button
+                      className="px-3 py-1 bg-red-600 text-white text-xs rounded-lg hover:bg-red-700 transition-colors"
+                      onClick={() => handleStatusUpdate(appointment, "rejected")}
+                    >
                       Decline
                     </button>
                   </div>
@@ -172,9 +201,6 @@ const Dashboard = () => {
           </div>
         </DashboardCard>
       </div>
-
-      {/* Remaining Sections */}
-      {/* You can keep your Recent Activity and Quick Stats as they are */}
     </div>
   );
 };

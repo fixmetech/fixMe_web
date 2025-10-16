@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef  } from "react";
 import { Building, Camera, Save, Tag, Edit, Award , Upload, Plus } from "lucide-react";
-import { useProfile } from "../../../hooks/useServiceCenterApi";
+import { useProfile, useProfileImages } from "../../../hooks/useServiceCenterApi";
 import { usePopup } from '../../CommonPopUp';
 import CommonPopup from '../../CommonPopUp';
 
@@ -13,6 +13,7 @@ const Profile = () => {
   const { popup, hidePopup, crud } = usePopup();
 
   const { profile, loading, fetchProfile, editProfile } = useProfile();
+  const { images, error, deleteImage, editImage, uploadImage, fetchImages} = useProfileImages();
 
   useEffect(() => {
     fetchProfile(); // fetch from backend
@@ -86,21 +87,35 @@ const Profile = () => {
     }
   };
 
-  
-  // 🔹 handle uploads
-  const handleUpload = (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-
-    const newPhotos = files.map((file) => URL.createObjectURL(file));
-    setBusinessData((prev) => ({
-      ...prev,
-      photos: [...(prev.photos || []), ...newPhotos],
-    }));
-  };
-
   const triggerUpload = () => {
     fileInputRef.current.click();
+  };
+  
+  // 🔹 handle uploads
+  const handleUpload = async (e) => {
+    const files = Array.from(e.target.files);
+    console.log('file', files);
+    if (!files.length) return;
+  
+    for (let file of files) {
+      const result = await uploadImage(file); // backend call
+      if(result)
+      {
+        console.log('sucess', result);
+      }
+    }
+  
+    fetchImages(); // refresh list after upload
+  };
+  
+  const handleDelete = async (filePath) => {
+    await deleteImage(filePath);
+    fetchImages(); // refresh
+  };
+  
+  const handleReplace = async (oldFilePath, newFile) => {
+    await editImage(oldFilePath, newFile);
+    fetchImages(); // refresh
   };
   
   // Reusable input field
@@ -267,15 +282,22 @@ const Profile = () => {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        {businessData.photos?.length > 0 ? (
+        {images?.length > 0 ? (
           <>
-            {businessData.photos.map((photo, index) => (
+            {images.map((photo, index) => (
               <div key={index} className="relative group">
                 <img
-                  src={photo}
+                  src={photo.url}
                   alt={`Business photo ${index + 1}`}
                   className="w-full h-48 object-cover rounded-lg"
                 />
+                {/* // delete button */}
+                <button
+                 onClick={handleDelete}
+                 className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
+                >
+                  X
+                </button>
               </div>
             ))}
 
