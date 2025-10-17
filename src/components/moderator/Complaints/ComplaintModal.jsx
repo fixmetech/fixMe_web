@@ -220,21 +220,80 @@ const ComplaintModal = ({ complaint, onClose, onResolve }) => {
       <div className="bg-gray-50 rounded-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Evidence Submitted</h3>
         
-        {complaint.complaint.evidence.length > 0 ? (
+        {complaint.complaint?.evidence && complaint.complaint.evidence.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {complaint.complaint.evidence.map((evidence, index) => (
               <div key={index} className="border border-gray-200 rounded-lg p-4">
-                <div className="bg-gray-100 rounded-lg p-8 text-center mb-3">
-                  <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                  <p className="text-sm text-gray-600">{evidence}</p>
+                {evidence.url ? (
+                  // If evidence has URL, show image/video
+                  <div className="mb-3">
+                    {evidence.fileName?.toLowerCase().includes('.mp4') || 
+                     evidence.fileName?.toLowerCase().includes('.mov') || 
+                     evidence.fileName?.toLowerCase().includes('.avi') ? (
+                      <video 
+                        src={evidence.url} 
+                        controls 
+                        className="w-full h-40 object-cover rounded-lg"
+                      />
+                    ) : (
+                      <img 
+                        src={evidence.url} 
+                        alt={evidence.fileName || `Evidence ${index + 1}`}
+                        className="w-full h-40 object-cover rounded-lg"
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          e.target.nextSibling.style.display = 'block';
+                        }}
+                      />
+                    )}
+                    <div className="bg-gray-100 rounded-lg p-8 text-center hidden">
+                      <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                      <p className="text-sm text-gray-600">Unable to load media</p>
+                    </div>
+                  </div>
+                ) : (
+                  // Fallback for evidence without URL
+                  <div className="bg-gray-100 rounded-lg p-8 text-center mb-3">
+                    <Camera className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">{evidence.fileName || evidence}</p>
+                  </div>
+                )}
+                
+                <div className="mb-2">
+                  <p className="text-sm font-medium text-gray-900">
+                    {evidence.fileName || `Evidence ${index + 1}`}
+                  </p>
+                  {evidence.uploadedAt && (
+                    <p className="text-xs text-gray-500">
+                      Uploaded: {new Date(evidence.uploadedAt).toLocaleString()}
+                    </p>
+                  )}
                 </div>
+                
                 <div className="flex space-x-2">
-                  <button className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700">
-                    View
-                  </button>
-                  <button className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700">
-                    Download
-                  </button>
+                  {evidence.url ? (
+                    <>
+                      <a 
+                        href={evidence.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="flex-1 bg-blue-600 text-white px-3 py-2 rounded text-sm hover:bg-blue-700 text-center"
+                      >
+                        View
+                      </a>
+                      <a 
+                        href={evidence.url} 
+                        download={evidence.fileName}
+                        className="flex-1 bg-gray-600 text-white px-3 py-2 rounded text-sm hover:bg-gray-700 text-center"
+                      >
+                        Download
+                      </a>
+                    </>
+                  ) : (
+                    <button className="w-full bg-gray-400 text-white px-3 py-2 rounded text-sm cursor-not-allowed">
+                      Evidence Not Available
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
