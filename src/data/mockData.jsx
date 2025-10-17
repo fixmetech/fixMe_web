@@ -96,7 +96,7 @@ export const mockServices = [
     ],
     isActive: true,
     requiredResources: ['Diagnostic Equipment', 'Technician'],
-  },
+  },
 ];
 
 // Helper to format date as YYYY-MM-DD string
