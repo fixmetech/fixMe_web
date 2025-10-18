@@ -184,13 +184,13 @@ const Dashboard = () => {
                   <div className="flex space-x-2">
                     <button
                       className="px-3 py-1 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition-colors"
-                      onClick={() => handleStatusUpdate(appointment, "confirmed")}
+                      onClick={() => handleStatusUpdate(appointment, "Confirmed")}
                     >
                       Accept
                     </button>
                     <button
                       className="px-3 py-1 bg-red-600 text-white text-xs rounded-lg hover:bg-red-700 transition-colors"
-                      onClick={() => handleStatusUpdate(appointment, "rejected")}
+                      onClick={() => handleStatusUpdate(appointment, "Rejected")}
                     >
                       Decline
                     </button>

@@ -5,8 +5,18 @@ import {
   signOut,
   sendPasswordResetEmail,
   updateProfile,
+  updatePassword,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
 } from "@firebase/auth";
-import { collection, query, where, getDocs, doc, setDoc } from '@firebase/firestore';
+import {
+  collection,
+  query,
+  where,
+  getDocs,
+  doc,
+  setDoc,
+} from "@firebase/firestore";
 import { auth, db } from "../../config/firebase";
 
 // Async thunks for authentication
@@ -135,6 +145,36 @@ export const resetPassword = createAsyncThunk(
   }
 );
 
+export const updateUserPassword = createAsyncThunk(
+  "auth/changeUserPassword",
+  async ({ currentPassword, newPassword }, { rejectWithValue }) => {
+    try {
+      const user = auth.currentUser;
+
+      if (!user) {
+        throw new Error("No user is currently logged in.");
+      }
+
+      // Reauthenticate user before changing password
+      const credential = EmailAuthProvider.credential(
+        user.email,
+        currentPassword
+      );
+      await reauthenticateWithCredential(user, credential);
+
+      // Update password
+      await updatePassword(user, newPassword);
+
+      return { message: "Password updated successfully" };
+    } catch (error) {
+      return rejectWithValue({
+        code: error.code,
+        message: error.message,
+      });
+    }
+  }
+);
+
 const initialState = {
   user: null,
   isAuthenticated: false,
@@ -230,6 +270,19 @@ const authSlice = createSlice({
       .addCase(resetPassword.rejected, (state, action) => {
         state.loading = false;
         state.passwordResetStatus = "error";
+        state.error = action.payload;
+      })
+      // Change password cases
+      .addCase(updateUserPassword.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateUserPassword.fulfilled, (state, action) => {
+        state.loading = false;
+        state.error = null;
+      })
+      .addCase(updateUserPassword.rejected, (state, action) => {
+        state.loading = false;
         state.error = action.payload;
       });
   },
