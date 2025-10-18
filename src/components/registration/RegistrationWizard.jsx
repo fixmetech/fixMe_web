@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
-import { useRegistration } from '../../hooks/useRegistration';
-import { useAuth } from '../../hooks/useAuth';
-import BusinessInfoStep from './steps/BusinessInfoStep';
-import PlanSelectionStep from './steps/PlanSelectionStep';
-import PaymentStep from './steps/PaymentStep';
-import ActivationStep from './steps/ActivationStep';
-import StepIndicator from './StepIndicator';
-import { CheckCircle, AlertCircle } from 'lucide-react';
+import React, { useState } from "react";
+import { useRegistration } from "../../hooks/useRegistration";
+import { useAuth } from "../../hooks/useAuth";
+import BusinessInfoStep from "./steps/BusinessInfoStep";
+import PlanSelectionStep from "./steps/PlanSelectionStep";
+import PaymentStep from "./steps/PaymentStep";
+import ActivationStep from "./steps/ActivationStep";
+import StepIndicator from "./StepIndicator";
+import { CheckCircle, AlertCircle } from "lucide-react";
 
 const RegistrationWizard = () => {
   const { register } = useAuth();
@@ -35,30 +35,38 @@ const RegistrationWizard = () => {
 
     switch (step) {
       case 1: // Business Info
-        if (!data.businessName?.trim()) errors.businessName = 'Business name is required';
-        if (!data.ownerName?.trim()) errors.ownerName = 'Owner name is required';
-        if (!data.email?.trim()) errors.email = 'Email is required';
-        if (!data.phone?.trim()) errors.phone = 'Phone number is required';
-        if (!data.address?.trim()) errors.address = 'Address is required';
-        if (!data.city?.trim()) errors.city = 'City is required';
-        if (!data.state?.trim()) errors.state = 'State is required';
-        if (!data.zipCode?.trim()) errors.zipCode = 'ZIP code is required';
+        if (!data.businessName?.trim())
+          errors.businessName = "Business name is required";
+        if (!data.ownerName?.trim())
+          errors.ownerName = "Owner name is required";
+        if (!data.email?.trim()) errors.email = "Email is required";
+        if (!data.phone?.trim()) errors.phone = "Phone number is required";
+        if (!data.address?.trim()) errors.address = "Address is required";
+        if (!data.city?.trim()) errors.city = "City is required";
+        if (!data.state?.trim()) errors.state = "State is required";
+        if (!data.zipCode?.trim()) errors.zipCode = "ZIP code is required";
+        // if (!data.businessType)
+        //   errors.businessType = "Please select a business type";
+        if (!data.services || data.services.length === 0)
+          errors.services = "Please select at least one service";
         break;
 
       case 2: // Plan Selection
-        if (!data.selectedPlan) errors.selectedPlan = 'Please select a plan';
+        if (!data.selectedPlan) errors.selectedPlan = "Please select a plan";
         break;
 
       case 3: // Account Setup
-        if (!data.password?.trim()) errors.password = 'Password is required';
+        if (!data.password?.trim()) errors.password = "Password is required";
         if (data.password && data.password.length < 8) {
-          errors.password = 'Password must be at least 8 characters';
+          errors.password = "Password must be at least 8 characters";
         }
         if (data.password !== data.confirmPassword) {
-          errors.confirmPassword = 'Passwords do not match';
+          errors.confirmPassword = "Passwords do not match";
         }
-        if (!data.agreeToTerms) errors.agreeToTerms = 'You must agree to the terms';
-        if (!data.agreeToFees) errors.agreeToFees = 'You must agree to the fee structure';
+        if (!data.agreeToTerms)
+          errors.agreeToTerms = "You must agree to the terms";
+        if (!data.agreeToFees)
+          errors.agreeToFees = "You must agree to the fee structure";
         break;
 
       default:
@@ -96,12 +104,12 @@ const RegistrationWizard = () => {
           password: stepData.password,
           userName: formData.businessInfo.ownerName,
           businessName: formData.businessInfo.businessName,
-          role: 'serviceCenter',
+          role: "serviceCenter",
           isOwner: true,
           phone: formData.businessInfo.phone,
         });
-        console.log('Auth Result:', authResult);
-        
+        console.log("Auth Result:", authResult);
+
         if (authResult.success) {
           // Submit service center registration
           const registrationData = {
@@ -111,12 +119,23 @@ const RegistrationWizard = () => {
             ...stepData,
           };
 
+          if (registrationData.services) {
+            registrationData.availableServices = registrationData.services;
+            delete registrationData.services; 
+          }
+          
+          if (typeof registrationData.availableServices === "string") {
+            registrationData.availableServices = [registrationData.availableServices];
+          }
+
           const registrationResult = await submitRegistration(registrationData);
           if (registrationResult.success) {
             goToNextStep();
           }
         } else {
-          setValidationErrors({ general: authResult.error?.message || 'Registration failed' });
+          setValidationErrors({
+            general: authResult.error?.message || "Registration failed",
+          });
         }
       } else if (currentStep === 4) {
         // Payment step - process payment and activate account
@@ -124,24 +143,31 @@ const RegistrationWizard = () => {
         if (paymentResult.success) {
           const activationResult = await activateServiceCenter();
           if (!activationResult.success) {
-            setValidationErrors({ general: 'Account activation failed' });
+            setValidationErrors({ general: "Account activation failed" });
           }
         } else {
-          setValidationErrors({ general: 'Payment processing failed' });
+          setValidationErrors({ general: "Payment processing failed" });
         }
       }
     } catch (error) {
-      setValidationErrors({ general: error.message || 'An unexpected error occurred' });
+      setValidationErrors({
+        general: error.message || "An unexpected error occurred",
+      });
     }
   };
 
   const getStepKey = (step) => {
     switch (step) {
-      case 1: return 'businessInfo';
-      case 2: return 'planSelection';
-      case 3: return 'accountSetup';
-      case 4: return 'paymentInfo';
-      default: return 'businessInfo';
+      case 1:
+        return "businessInfo";
+      case 2:
+        return "planSelection";
+      case 3:
+        return "accountSetup";
+      case 4:
+        return "paymentInfo";
+      default:
+        return "businessInfo";
     }
   };
 

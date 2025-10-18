@@ -9,7 +9,8 @@ import {
   setUser, 
   clearAuth,
   clearError,
-  clearPasswordResetStatus 
+  clearPasswordResetStatus,
+  updateUserPassword  
 } from '../store/slices/authSlice';
 import { onAuthStateChanged } from '@firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
@@ -203,6 +204,38 @@ export const useAuth = () => {
     }
   };
 
+  const changePassword = async ({ currentPassword, newPassword }) => {
+    try {
+      const result = await dispatch(updateUserPassword({ currentPassword, newPassword }));
+  
+      // Handle rejected case
+      if (updateUserPassword.rejected.match(result)) {
+        const errorCode = result.payload?.code || 'auth/unknown-error';
+        const friendlyMessage = getAuthErrorMessage(errorCode);
+        return { success: false, error: friendlyMessage, errorCode };
+      }
+  
+      // Handle fulfilled case
+      if (updateUserPassword.fulfilled.match(result)) 
+      {
+        return { success: true, message: "Password updated successfully" };
+      }
+  
+      // Fallback
+      return { success: false, error: "An unexpected error occurred" };
+    } 
+    catch (error) 
+    {
+      console.error("Change password error:", error);
+      return { 
+        success: false, 
+        error: getAuthErrorMessage(error.code || 'auth/unknown-error'),
+        errorCode: error.code 
+      };
+    }
+  };
+  
+
   const clearAuthError = () => {
     dispatch(clearError());
   };
@@ -224,6 +257,7 @@ export const useAuth = () => {
     sendPasswordReset,
     clearAuthError,
     clearPasswordReset,
+    changePassword,
   };
 };
 

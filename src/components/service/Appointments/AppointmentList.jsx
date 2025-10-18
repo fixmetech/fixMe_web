@@ -45,26 +45,34 @@ const AppointmentList = () => {
 
   const formatAppointmentDate = (date) => {
     if (!date) return 'N/A';
-    try {
+    try 
+    {
       if (date._seconds) return format(new Date(date._seconds * 1000), 'MMM dd, yyyy');
       return format(new Date(date), 'MMM dd, yyyy');
-    } catch {
+    } 
+    catch 
+    {
       return 'N/A';
     }
   };
 
   const loadAppointments = async () => {
     setLoading(true);
-    try {
+    try 
+    {
       const response = await fetchAppointments({ page, limit: pageSize });
       const data = response?.data?.data || [];
       const total = response?.data?.total || data.length;
       setAppointments(data);
       setTotalPages(Math.ceil(total / pageSize));
-    } catch (error) {
+    } 
+    catch (error) 
+    {
       console.error('Error loading appointments:', error);
       popup.showError('Failed to load appointments!');
-    } finally {
+    } 
+    finally 
+    {
       setLoading(false);
     }
   };
@@ -78,7 +86,8 @@ const AppointmentList = () => {
     setPage(1);
   }, [searchTerm, statusFilter]);
 
-  const filteredAppointments = appointments.filter((apt) => {
+  const filteredAppointments = appointments.filter((apt) => 
+  {
     const matchesSearch =
       apt.customerName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       apt.serviceName?.toLowerCase().includes(searchTerm.toLowerCase());
@@ -87,13 +96,21 @@ const AppointmentList = () => {
   });
 
   const openModal = (appointment = null, mode = 'edit') => {
-    if (!appointment && mode === 'add') {
+
+    if (!appointment && mode === 'add') 
+    {
       setSelectedAppointment({ mode });
-    } else {
+    } 
+    else 
+    {
       let dateValue = '';
-      if (appointment.date?._seconds) {
+      
+      if (appointment.date?._seconds) 
+      {
         dateValue = new Date(appointment.date._seconds * 1000).toISOString().split('T')[0];
-      } else if (appointment.date) {
+      } 
+      else if (appointment.date) 
+      {
         const d = new Date(appointment.date);
         dateValue = isNaN(d) ? '' : d.toISOString().split('T')[0];
       }
@@ -110,16 +127,20 @@ const AppointmentList = () => {
   const handleDelete = async (id) => {
     popup.confirm('Are you sure you want to delete this appointment?', async () => {
       const result = await deleteAppointment(id);
-      if (result.success) {
+      if (result.success) 
+      {
         popup.showSuccess('Appointment deleted successfully!');
         loadAppointments();
-      } else {
+      } 
+      else 
+      {
         popup.showError(result.error || 'Failed to delete appointment!');
       }
     });
   };
 
   const handleStatusUpdate = async (apt, newStatus) => {
+
     try {
       const updatedAppointment = {
         status: newStatus,
@@ -128,16 +149,23 @@ const AppointmentList = () => {
         appointmentid: apt.id,
         servicecenterid: apt.servicecenterid,
       };
+
       const result = await changeStatus(apt.id, updatedAppointment);
-      if (result.success) {
+
+      if (result.success) 
+      {
         setAppointments((prev) =>
           prev.map((a) => (a.id === apt.id ? { ...a, status: newStatus } : a))
         );
         popup.showSuccess(STATUS_MESSAGES[newStatus] || 'Status updated successfully!');
-      } else {
+      } 
+      else 
+      {
         popup.showError(result.error || 'Failed to update appointment status');
       }
-    } catch (error) {
+    } 
+    catch (error) 
+    {
       console.error('Error updating appointment status:', error);
       popup.showError('Failed to update appointment status');
     }
