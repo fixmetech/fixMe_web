@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   X, 
   CheckCircle, 
@@ -17,6 +17,7 @@ import {
   Video
 } from 'lucide-react';
 import InterviewScheduler from './InterviewScheduler';
+import InterviewCompletionModal from './InterviewCompletionModal';
 
 const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocumentUrl, loading }) => {
   const [activeTab, setActiveTab] = useState('overview');
@@ -26,6 +27,17 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [showInterviewScheduler, setShowInterviewScheduler] = useState(false);
+  
+  // Interview-related state
+  const [interviews, setInterviews] = useState([]);
+  const [loadingInterviews, setLoadingInterviews] = useState(false);
+  const [hasPendingInterview, setHasPendingInterview] = useState(false);
+  const [hasAnyInterview, setHasAnyInterview] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [selectedInterview, setSelectedInterview] = useState(null);
+  
+  // Check if registration has already been decided
+  const isDecisionMade = registration.status === 'approved' || registration.status === 'rejected';
   
   // Verification status state
   const [verificationStatus, setVerificationStatus] = useState({
@@ -41,6 +53,53 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
     { id: 'verification', label: 'Verification', icon: CheckCircle },
     { id: 'decision', label: 'Decision', icon: Award }
   ];
+
+  // Fetch interview data when modal opens
+  useEffect(() => {
+    if (registration?.id) {
+      fetchInterviewData();
+    }
+  }, [registration?.id]);
+
+  const fetchInterviewData = async () => {
+    setLoadingInterviews(true);
+    try {
+      const response = await fetch(`/api/moderators/interviews/registration/${registration.id}`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const responseText = await response.text();
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse error in fetchInterviewData:', parseError);
+        throw new Error(`Invalid JSON response: ${responseText}`);
+      }
+      
+      if (data.success) {
+        setInterviews(data.data || []);
+        // Check if there are any pending interviews (scheduled/rescheduled)
+        const pendingInterview = data.data?.find(interview => 
+          interview.status === 'scheduled' || interview.status === 'rescheduled'
+        );
+        setHasPendingInterview(!!pendingInterview);
+        
+        // Check if there are any interviews at all
+        const hasInterviews = data.data && data.data.length > 0;
+        setHasAnyInterview(hasInterviews);
+      } else {
+        console.error('Failed to fetch interview data:', data.error);
+      }
+    } catch (error) {
+      console.error('Error fetching interview data:', error);
+    } finally {
+      setLoadingInterviews(false);
+    }
+  };
 
   const handleSubmitDecision = async () => {
     if (!decision) return;
@@ -60,14 +119,87 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
     }
   };
 
-  const handleScheduleInterview = (interviewData) => {
-    console.log('Scheduling interview:', interviewData);
-    // Here you would typically send the interview data to your backend
-    // For now, we'll just log it and close the scheduler
-    setShowInterviewScheduler(false);
-    
-    // You could show a success message here
-    alert(`Interview scheduled successfully for ${interviewData.date} at ${interviewData.timeSlot}`);
+  const handleScheduleInterview = async (interviewData) => {
+    try {
+      const response = await fetch('/api/moderators/interviews/schedule', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(interviewData),
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const responseText = await response.text();
+      
+      let data;
+      try {
+        data = JSON.parse(responseText);
+      } catch (parseError) {
+        console.error('JSON parse error:', parseError);
+        throw new Error(`Invalid JSON response: ${responseText}`);
+      }
+      
+      if (data.success) {
+        setShowInterviewScheduler(false);
+        
+        // Refresh interview data
+        await fetchInterviewData();
+        
+        // Show success message
+        alert(`Interview scheduled successfully for ${interviewData.date} at ${interviewData.timeSlot}`);
+      } else {
+        throw new Error(data.error || 'Failed to schedule interview');
+      }
+    } catch (error) {
+      console.error('Error scheduling interview:', error);
+      alert(`Failed to schedule interview: ${error.message}`);
+    }
+  };
+
+  const handleCompleteInterview = async (interviewId, interview) => {
+    // Show the completion modal instead of using prompts
+    setSelectedInterview(interview);
+    setShowCompletionModal(true);
+  };
+
+  const handleCompleteInterviewSubmit = async (interviewId, completionData) => {
+    try {
+      const updateData = {
+        status: 'completed',
+        interviewOutcome: completionData.outcome,
+        interviewNotes: completionData.notes
+      };
+
+      const response = await fetch(`/api/moderators/interviews/${interviewId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(updateData)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Error response:', errorText);
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+
+      // Refresh interview data
+      await fetchInterviewData();
+      
+      alert(`Interview marked as completed with outcome: ${completionData.outcome}`);
+      
+    } catch (error) {
+      console.error('Error completing interview:', error);
+      alert(`Failed to complete interview: ${error.message}`);
+      throw error; // Re-throw to handle in modal
+    }
   };
 
   const handleViewDocument = async (documentType) => {
@@ -579,10 +711,12 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
           </div>
           <button
             onClick={() => setShowInterviewScheduler(true)}
-            className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
+            disabled={hasAnyInterview}
+            className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            title={hasAnyInterview ? 'Interview already exists for this registration' : ''}
           >
             <Calendar className="w-4 h-4" />
-            <span>Schedule Interview</span>
+            <span>{hasAnyInterview ? 'Interview Exists' : 'Schedule Interview'}</span>
           </button>
         </div>
         
@@ -618,6 +752,127 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
           </div>
         </div>
       </div>
+
+      {/* Existing Interviews Section */}
+      {loadingInterviews ? (
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-6">
+          <div className="flex items-center justify-center">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-600 mr-2"></div>
+            <span className="text-gray-600">Loading interview information...</span>
+          </div>
+        </div>
+      ) : interviews.length > 0 ? (
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
+          <div className="flex items-center space-x-3 mb-4">
+            <Calendar className="w-6 h-6 text-blue-600" />
+            <div>
+              <h3 className="text-lg font-semibold text-blue-900">Scheduled Interviews</h3>
+              <p className="text-sm text-blue-700">Interview details and status for this registration</p>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            {interviews.map((interview, index) => (
+              <div key={interview.id || index} className="bg-white border border-blue-200 rounded-lg p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center space-x-3">
+                    {interview.type === 'online' ? (
+                      <Video className="w-5 h-5 text-blue-600" />
+                    ) : (
+                      <MapPin className="w-5 h-5 text-green-600" />
+                    )}
+                    <div>
+                      <h4 className="font-medium text-gray-900 capitalize">{interview.type} Interview</h4>
+                      <p className="text-sm text-gray-600">
+                        {new Date(interview.date).toLocaleDateString()} at {interview.timeSlot}
+                      </p>
+                    </div>
+                  </div>
+                  <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                    interview.status === 'completed' 
+                      ? 'bg-green-100 text-green-800'
+                      : interview.status === 'cancelled'
+                      ? 'bg-red-100 text-red-800'
+                      : interview.status === 'scheduled' || interview.status === 'rescheduled'
+                      ? 'bg-yellow-100 text-yellow-800'
+                      : 'bg-gray-100 text-gray-800'
+                  }`}>
+                    {interview.status.charAt(0).toUpperCase() + interview.status.slice(1)}
+                  </span>
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-600">Duration:</span>
+                    <span className="ml-2 text-gray-900">{interview.duration} minutes</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Interviewer:</span>
+                    <span className="ml-2 text-gray-900">{interview.interviewerName}</span>
+                  </div>
+                  {interview.type === 'online' && interview.platform && (
+                    <div>
+                      <span className="text-gray-600">Platform:</span>
+                      <span className="ml-2 text-gray-900 capitalize">{interview.platform}</span>
+                    </div>
+                  )}
+                  {interview.type === 'physical' && interview.physicalLocation && (
+                    <div className="md:col-span-2">
+                      <span className="text-gray-600">Location:</span>
+                      <span className="ml-2 text-gray-900">{interview.physicalLocation}</span>
+                    </div>
+                  )}
+                </div>
+                
+                {interview.notes && (
+                  <div className="mt-3 pt-3 border-t border-gray-200">
+                    <span className="text-gray-600 text-sm">Notes:</span>
+                    <p className="text-gray-900 text-sm mt-1">{interview.notes}</p>
+                  </div>
+                )}
+                
+                {interview.status === 'completed' && interview.interviewNotes && (
+                  <div className="mt-3 pt-3 border-t border-green-200 bg-green-50 rounded p-3">
+                    <span className="text-green-700 text-sm font-medium">Interview Outcome:</span>
+                    <p className="text-green-800 text-sm mt-1">{interview.interviewNotes}</p>
+                    {interview.interviewOutcome && (
+                      <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full mt-2 ${
+                        interview.interviewOutcome === 'passed'
+                          ? 'bg-green-100 text-green-800'
+                          : interview.interviewOutcome === 'failed'
+                          ? 'bg-red-100 text-red-800'
+                          : 'bg-yellow-100 text-yellow-800'
+                      }`}>
+                        {interview.interviewOutcome.charAt(0).toUpperCase() + interview.interviewOutcome.slice(1)}
+                      </span>
+                    )}
+                  </div>
+                )}
+                
+                {(interview.status === 'scheduled' || interview.status === 'rescheduled') && (
+                  <div className="mt-3 pt-3 border-t border-yellow-200 bg-yellow-50 rounded p-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <AlertTriangle className="w-4 h-4 text-yellow-600" />
+                        <span className="text-yellow-800 text-sm font-medium">
+                          Interview must be completed before making a final decision
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => handleCompleteInterview(interview.id, interview)}
+                        className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors"
+                      >
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Mark as Completed
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
@@ -703,18 +958,64 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
 
   const renderDecision = () => (
     <div className="space-y-6">
+      {/* Decision Already Made Warning */}
+      {isDecisionMade && (
+        <div className={`border border-gray-200 rounded-lg p-4 ${
+          registration.status === 'approved' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+        }`}>
+          <div className="flex items-center space-x-3">
+            {registration.status === 'approved' ? (
+              <CheckCircle className="w-6 h-6 text-green-600" />
+            ) : (
+              <XCircle className="w-6 h-6 text-red-600" />
+            )}
+            <div>
+              <h3 className={`text-lg font-semibold ${
+                registration.status === 'approved' ? 'text-green-900' : 'text-red-900'
+              }`}>
+                Registration {registration.status === 'approved' ? 'Approved' : 'Rejected'}
+              </h3>
+              <p className={`text-sm ${
+                registration.status === 'approved' ? 'text-green-700' : 'text-red-700'
+              }`}>
+                This registration has already been {registration.status}. No further decisions can be made.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Interview Blocking Warning */}
+      {!isDecisionMade && hasPendingInterview && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <div className="flex items-center space-x-3">
+            <AlertTriangle className="w-6 h-6 text-yellow-600" />
+            <div>
+              <h3 className="text-lg font-semibold text-yellow-900">Interview in Progress</h3>
+              <p className="text-sm text-yellow-700">
+                This registration has a scheduled interview that must be completed before making a final decision.
+                Please complete or cancel the interview in the Verification tab first.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-4">
           <h3 className="text-lg font-semibold text-gray-900">Make Decision</h3>
           
           <div className="space-y-3">
-            <label className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className={`flex items-center space-x-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 ${
+              hasPendingInterview || isDecisionMade ? 'opacity-50 cursor-not-allowed' : ''
+            }`}>
               <input
                 type="radio"
                 name="decision"
                 value="approve"
                 checked={decision === 'approve'}
                 onChange={(e) => setDecision(e.target.value)}
+                disabled={hasPendingInterview || isDecisionMade}
                 className="text-green-600 focus:ring-green-500"
               />
               <div className="flex items-center space-x-2">
@@ -723,13 +1024,16 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
               </div>
             </label>
 
-            <label className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+            <label className={`flex items-center space-x-3 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 ${
+              hasPendingInterview || isDecisionMade ? 'opacity-50 cursor-not-allowed' : ''
+            }`}>
               <input
                 type="radio"
                 name="decision"
                 value="reject"
                 checked={decision === 'reject'}
                 onChange={(e) => setDecision(e.target.value)}
+                disabled={hasPendingInterview || isDecisionMade}
                 className="text-red-600 focus:ring-red-500"
               />
               <div className="flex items-center space-x-2">
@@ -745,7 +1049,8 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
               <select
                 value={badgeType}
                 onChange={(e) => setBadgeType(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                disabled={isDecisionMade}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <option value="">Select badge type</option>
                 <option value="professional">Verified Professional</option>
@@ -761,7 +1066,8 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
               <select
                 value={rejectionReason}
                 onChange={(e) => setRejectionReason(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                disabled={isDecisionMade}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <option value="">Select reason</option>
                 <option value="incomplete_documents">Incomplete Documents</option>
@@ -863,34 +1169,36 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
           >
             Cancel
           </button>
-          {activeTab === 'decision' && decision && (
+          {activeTab === 'decision' && decision && !isDecisionMade && (
             <button
               onClick={handleSubmitDecision}
               disabled={
                 submitting ||
+                hasPendingInterview ||
+                isDecisionMade ||
                 (decision === 'approve' && !badgeType) ||
                 (decision === 'reject' && !rejectionReason)
               }
               className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+              title={
+                isDecisionMade 
+                  ? 'Decision has already been made'
+                  : hasPendingInterview 
+                  ? 'Complete pending interview before making decision' 
+                  : ''
+              }
             >
               {submitting && (
                 <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
               )}
-              {submitting 
+              {hasPendingInterview 
+                ? 'Interview Pending'
+                : submitting 
                 ? 'Processing...' 
                 : decision === 'approve' 
                   ? 'Approve Application' 
                   : 'Reject Application'
               }
-            </button>
-          )}
-          {activeTab === 'verification' && (
-            <button
-              onClick={() => setShowInterviewScheduler(true)}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors flex items-center"
-            >
-              <Calendar className="w-4 h-4 mr-2" />
-              Schedule Interview
             </button>
           )}
         </div>
@@ -902,6 +1210,18 @@ const RegistrationModal = ({ registration, onClose, onApprove, onReject, getDocu
           registration={registration}
           onSchedule={handleScheduleInterview}
           onClose={() => setShowInterviewScheduler(false)}
+        />
+      )}
+
+      {/* Interview Completion Modal */}
+      {showCompletionModal && selectedInterview && (
+        <InterviewCompletionModal
+          interview={selectedInterview}
+          onComplete={handleCompleteInterviewSubmit}
+          onClose={() => {
+            setShowCompletionModal(false);
+            setSelectedInterview(null);
+          }}
         />
       )}
     </div>
