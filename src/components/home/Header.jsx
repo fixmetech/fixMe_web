@@ -40,7 +40,7 @@ const Header = () => {
           <Link to="/login" className="nav-link">
             <button className="nav-link login-button">Login</button>
           </Link>
-          <Link to="/signup" className="nav-link">
+          <Link to="/register" className="nav-link">
             <button className="nav-link register-button">Register</button>
           </Link>
         </nav>

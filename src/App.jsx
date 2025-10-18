@@ -10,10 +10,11 @@ import RegistrationWizard from "./components/registration/RegistrationWizard";
 import { CommonPopupProvider } from "./components/CommonPopupProvider";
 
 import AdminDashboard from "./pages/AdminDashboard";
-import "./index.css";
 import ServiceDashboard from "./pages/ServiceDashboard";
 import AuthGuard from "./components/auth/AuthGuard";
 import ModeratorDashboard from './pages/ModeratorDashboard';
+import NotFoundPage from "./pages/NotFountPage";
+import UnauthorizedPage from "./pages/UnauthorizedPage";
 
 function App() {
   return (
@@ -81,11 +82,19 @@ function App() {
               }
             />
 
+            {/* Unauthorized route */}
+            <Route
+              path="/unauthorized"
+              element={
+                  <UnauthorizedPage />
+              }
+            />
+
             {/* Public routes with navigation */}
             <Route path="/" element={<Navigate to="/home" />} />
             <Route
               path="/*"
-              element={<HomePage />}
+              element={<NotFoundPage />}
             />
           </Routes>
         </div>
