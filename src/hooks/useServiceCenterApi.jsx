@@ -259,6 +259,56 @@ export const useAppointments = () => {
   const changeStatus = async (id, statusDetails) => apiCall(serviceCenterApi.changeStatus.bind(serviceCenterApi),id, statusDetails);
   const deleteAppointment = async(id) => apiCall(serviceCenterApi.deleteAppointment.bind(serviceCenterApi),id);
 
+ // Calculate the total revenue
+ const fetchTotalRevenue = async () => 
+ {
+  try {
+    // Fetch all valid appointments
+    const appointmentResponse = await fetchAppointments();
+    const validAppointments = appointmentResponse?.data?.data || [];
+
+    console.log("Valid appointments:", validAppointments);
+
+    if (!Array.isArray(validAppointments) || validAppointments.length === 0) {
+      console.log(" No appointments found, returning 0.");
+      return 0;
+    }
+
+    // Get all unique service IDs from appointments
+    const serviceIds = [...new Set(validAppointments.map(app => app.serviceid).filter(Boolean))];
+    console.log("Unique service IDs:", serviceIds);
+
+    // Fetch all related service data from Firestore/DB
+    const serviceResults = await Promise.all(
+      serviceIds.map(id =>
+        apiCall(serviceCenterApi.getServiceById.bind(serviceCenterApi), id)
+      )
+    );
+
+    // Create a map of serviceId → price
+    const servicePriceMap = new Map();
+    serviceResults.forEach((res, index) => {
+      const serviceId = serviceIds[index];
+      const price = Number(res?.data?.data?.price || 0);
+      servicePriceMap.set(serviceId, price);
+    });
+
+    console.log("Service Price Map:", Object.fromEntries(servicePriceMap));
+
+    // Calculate total revenue
+    const totalRevenue = validAppointments.reduce((acc, app) => {
+      const price = servicePriceMap.get(app.serviceid) || 0;
+      return acc + price;
+    }, 0);
+
+    console.log("Total Revenue:", totalRevenue);
+    return totalRevenue;
+  } catch (err) {
+    console.error(" Error calculating total revenue:", err);
+    return 0;
+  }
+};
+
   // --- Derived values ---
   const todayAppointments = appointments.filter(app => {
     // console.log('app.date', app.date);
@@ -326,7 +376,8 @@ export const useAppointments = () => {
     editAppointment,
     addAppointment,
     deleteAppointment,
-    changeStatus
+    changeStatus,
+    fetchTotalRevenue
   };
 };
 

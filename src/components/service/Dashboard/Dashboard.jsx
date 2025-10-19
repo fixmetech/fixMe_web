@@ -18,17 +18,30 @@ const Dashboard = () => {
     todayTotalCount,
     todayPendingCount,
     customerCount,
+    fetchTotalRevenue,
     fetchAppointments,
-    changeStatus
+    changeStatus,
+    loading
   } = useAppointments();
   
   const { showSuccess, showError } = usePopup(); // use popup hooks
 
-  // fetch data on mount
+  const [total, setTotal] = useState(0);
+
   useEffect(() => {
+    const loadRevenue = async () => {
+      try {
+        const totalRevenue = await fetchTotalRevenue();
+        console.log("Total revenue:", totalRevenue);
+        setTotal(totalRevenue); //  store in state
+      } catch (error) {
+        console.error("Error fetching total revenue:", error);
+      }
+    };
+    loadRevenue();
     fetchAppointments();
   }, []);
-
+  
   const handleStatusUpdate = async (apt, newStatus) => {
     try {
       const updatedAppointment = {
@@ -69,8 +82,8 @@ const Dashboard = () => {
       changeType: "increase",
     },
     {
-      title: "Weekly Revenue",
-      value: "2,847",
+      title: "Total Revenue",
+      value: total,
       icon: Coins,
       color: "bg-green-500",
       change: "+8.2%",
@@ -85,6 +98,10 @@ const Dashboard = () => {
       changeType: "increase",
     },
   ];
+
+  if (loading) {
+    return <div className="p-6">Loading...</div>;
+  }
 
   return (
     <div className="p-6 space-y-6">

@@ -6,7 +6,7 @@ import defaultserviceImage from '../../../images/serviecenter.jpg';
 import { usePopup } from '../../CommonPopupProvider'; //  import popup
 
 const ServiceList = () => {
-  const { services, fetchServices, deleteService } = useServices();
+  const { services, fetchServices, deleteService, loading } = useServices();
   const { showSuccess, showError, confirm } = usePopup(); //  popup hooks
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -18,6 +18,10 @@ const ServiceList = () => {
     fetchServices();
   }, []);
 
+  if (loading) {
+    return <div className="p-6">Loading...</div>;
+  }
+
   const categories = Array.from(new Set(services.map(service => service.serviceCategory)));
 
   const filteredServices = services.filter(service => {
@@ -27,6 +31,8 @@ const ServiceList = () => {
     const matchesCategory = categoryFilter === 'all' || service.serviceCategory === categoryFilter;
     return matchesSearch && matchesCategory;
   });
+
+  console.log("fil",filteredServices);
 
   const openModal = (service = null) => {
     setSelectedService(service);
@@ -111,7 +117,7 @@ const ServiceList = () => {
             className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-shadow"
           >
             <img
-              src={service.image || defaultserviceImage}
+              src={service.image}
               className="w-full h-48 object-cover"
               alt={service.serviceName}
             />
@@ -160,11 +166,6 @@ const ServiceList = () => {
                       +{service.tags.length - 2}
                     </span>
                   )}
-                </div>
-
-                <div className="flex items-center">
-                  <div className={`w-2 h-2 rounded-full ${service.isActive ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                  <span className="ml-2 text-xs text-gray-600">{service.isActive ? 'Active' : 'Inactive'}</span>
                 </div>
               </div>
             </div>

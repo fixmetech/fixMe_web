@@ -9,7 +9,7 @@ export default function CalendarPage() {
   const { popup, hidePopup, crud, confirm, showInfo } = usePopup();
 
   //hooks
-  const { tasks, fetchTasks, addTask, editTask , deleteTask} = useCalendar();
+  const { tasks, fetchTasks, addTask, editTask , deleteTask, loading} = useCalendar();
   const { services, fetchServices } = useServices();
   const { fetchAppointments } = useAppointments();
 

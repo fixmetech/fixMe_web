@@ -200,10 +200,11 @@ class ServiceCenterApiService {
     formData.append("duration", serviceData.duration);
     formData.append("serviceCategory", serviceData.serviceCategory);
     formData.append("tags", JSON.stringify(serviceData.tags || [])); // convert array to string
+    formData.append("serviceImage", serviceData.images[0]);
 
-    if (serviceData.images && serviceData.images[0]) {
-      formData.append("serviceImage", serviceData.images[0]); // append file
-    }
+    // if (serviceData.images && serviceData.images[0]) {
+    //   formData.append("serviceImage", serviceData.images[0]); // append file
+    // }
   
     console.log("Sending payload:", formData);
   
