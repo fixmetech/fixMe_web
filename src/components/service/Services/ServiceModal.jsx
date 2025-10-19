@@ -15,7 +15,7 @@ const ServiceModal = ({ service, onClose, onSave }) => {
     duration: service?.duration || 30,
     serviceCategory: service?.serviceCategory || SERVICE_CATEGORIES[0],
     tags: service?.tags || [],
-    images: service?.images || [],
+    images: service?.image ? [service.image] : [],
   });
   const [tagInput, setTagInput] = useState("");
 

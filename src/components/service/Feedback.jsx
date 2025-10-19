@@ -45,6 +45,10 @@ function Feedback() {
     setShowModal(true);
   };
 
+  if (loading) {
+    return <div className="p-6">Loading...</div>;
+  }
+
   const sendReply = async () => {
     if (!selectedFeedback) return;
 
