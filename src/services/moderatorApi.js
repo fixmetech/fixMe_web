@@ -110,8 +110,13 @@ class ModeratorApiService {
   }
 
   // Technician Management
-  async getAllTechnicians() {
-    return this.request('/technicians');
+  async getAllTechnicians(page = 1, limit = 50, filters = {}) {
+    const queryParams = new URLSearchParams({
+      page: page.toString(),
+      limit: limit.toString(),
+      ...filters
+    });
+    return this.request(`/technicians?${queryParams}`);
   }
 
   async getTechnician(technicianId) {
@@ -119,9 +124,21 @@ class ModeratorApiService {
   }
 
   async updateTechnicianStatus(technicianId, status, reason = null) {
+    const body = { status };
+    if (reason && reason.trim()) {
+      body.moderatorComments = reason;
+    }
+    
     return this.request(`/technicians/${technicianId}/status`, {
       method: 'PATCH',
-      body: JSON.stringify({ status, reason }),
+      body: JSON.stringify(body),
+    });
+  }
+
+  async promoteTechnician(technicianId, badgeType = 'experience') {
+    return this.request(`/technicians/${technicianId}/promote`, {
+      method: 'PATCH',
+      body: JSON.stringify({ badgeType }),
     });
   }
 
@@ -196,6 +213,7 @@ export const {
   getAllTechnicians,
   getTechnician,
   updateTechnicianStatus,
+  promoteTechnician,
   updateTechnicianBadge,
   getTechnicianHistory,
   getNotifications,
