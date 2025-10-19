@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef  } from "react";
 import { Building, Camera, Save, Tag, Edit, Award , Upload, Plus } from "lucide-react";
 import { useProfile, useProfileImages } from "../../../hooks/useServiceCenterApi";
 import { usePopup } from '../../CommonPopUp';
-import CommonPopup from '../../CommonPopUp';
+// import CommonPopup from '../../CommonPopUp';
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("business");
@@ -17,6 +17,7 @@ const Profile = () => {
 
   useEffect(() => {
     fetchProfile(); // fetch from backend
+    fetchImages();
   }, []);
 
   useEffect(() => {
@@ -282,6 +283,7 @@ const Profile = () => {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        
         {images?.length > 0 ? (
           <>
             {images.map((photo, index) => (
@@ -293,7 +295,7 @@ const Profile = () => {
                 />
                 {/* // delete button */}
                 <button
-                 onClick={handleDelete}
+                 onClick={() => handleDelete(photo.url)}
                  className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
                 >
                   X

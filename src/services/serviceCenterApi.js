@@ -339,7 +339,7 @@ class ServiceCenterApiService {
   //delete profile image
   async deleteProfileImage(filePath) 
   {
-    return this.request(`${this.getBasePath()}/profile/images`,{
+    return this.request(`${this.getBasePath()}/profile/images?filePath=${encodeURIComponent(filePath)}`,{
       method: "DELETE",
       body: JSON.stringify({ filePath }),
       headers: {
