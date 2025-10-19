@@ -1,8 +1,19 @@
-import React, { useEffect, useState, useRef  } from "react";
-import { Building, Camera, Save, Tag, Edit, Award , Upload, Plus } from "lucide-react";
-import { useProfile, useProfileImages } from "../../../hooks/useServiceCenterApi";
-import { usePopup } from '../../CommonPopUp';
-import CommonPopup from '../../CommonPopUp';
+import React, { useEffect, useState, useRef } from "react";
+import {
+  Building,
+  Camera,
+  Save,
+  Tag,
+  Edit,
+  Award,
+  Upload,
+  Plus,
+} from "lucide-react";
+import {
+  useProfile,
+  useProfileImages,
+} from "../../../hooks/useServiceCenterApi";
+import { usePopup } from "../../CommonPopUp";
 
 const Profile = () => {
   const [activeTab, setActiveTab] = useState("business");
@@ -10,13 +21,15 @@ const Profile = () => {
   const [businessData, setBusinessData] = useState({});
   const fileInputRef = useRef(null);
 
-  const { popup, hidePopup, crud } = usePopup();
+  const { showSuccess, showError, confirm, popup } = usePopup();
 
   const { profile, loading, fetchProfile, editProfile } = useProfile();
-  const { images, error, deleteImage, editImage, uploadImage, fetchImages} = useProfileImages();
+  const { images, error, deleteImage, editImage, uploadImage, fetchImages } =
+    useProfileImages();
 
   useEffect(() => {
     fetchProfile(); // fetch from backend
+    fetchImages();
   }, []);
 
   useEffect(() => {
@@ -69,15 +82,15 @@ const Profile = () => {
         name: businessData.planDetails?.name || "Basic",
         price: businessData.planDetails?.price || 0,
         features: businessData.planDetails?.features || [],
-        popular: businessData.planDetails?.popular ?? false
+        popular: businessData.planDetails?.popular ?? false,
       },
       selectedPlan: businessData.selectedPlan || "basic",
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
-  
+
     const result = await editProfile(payload);
     console.log("re", result);
-  
+
     if (result?.success) {
       setEditMode(false);
       crud.saved("Profile Details");
@@ -90,38 +103,45 @@ const Profile = () => {
   const triggerUpload = () => {
     fileInputRef.current.click();
   };
-  
+
   // 🔹 handle uploads
   const handleUpload = async (e) => {
     const files = Array.from(e.target.files);
-    console.log('file', files);
+    console.log("file", files);
     if (!files.length) return;
-  
+
     for (let file of files) {
       const result = await uploadImage(file); // backend call
-      if(result)
-      {
-        console.log('sucess', result);
+      if (result) {
+        console.log("sucess", result);
       }
     }
-  
+
     fetchImages(); // refresh list after upload
   };
-  
+
   const handleDelete = async (filePath) => {
-    await deleteImage(filePath);
-    fetchImages(); // refresh
+    const results = await deleteImage(filePath);
+    console.log(results);
+    if(results)
+    {
+      showSuccess("Image Uploaded Successfully");
+      fetchImages(); // refresh
+    }
+    else
+    {
+      showError("Image Uploaded Unsuccessfully");
+      console.log("error uploading");
+    }
+    
   };
-  
-  const handleReplace = async (oldFilePath, newFile) => {
-    await editImage(oldFilePath, newFile);
-    fetchImages(); // refresh
-  };
-  
+
   // Reusable input field
   const inputField = ({ label, value, onChange, readOnly = false }) => (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+      <label className="block text-sm font-medium text-gray-700 mb-2">
+        {label}
+      </label>
       <input
         type="text"
         value={value || ""}
@@ -137,10 +157,17 @@ const Profile = () => {
   // Years in Business Dropdown
   const yearsField = () => (
     <div>
-      <label className="block text-sm font-medium text-gray-700 mb-2">Years in Business</label>
+      <label className="block text-sm font-medium text-gray-700 mb-2">
+        Years in Business
+      </label>
       <select
         value={businessData.yearsInBusiness || ""}
-        onChange={(e) => setBusinessData(prev => ({ ...prev, yearsInBusiness: e.target.value }))}
+        onChange={(e) =>
+          setBusinessData((prev) => ({
+            ...prev,
+            yearsInBusiness: e.target.value,
+          }))
+        }
         disabled={!editMode}
         className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
           !editMode ? "bg-gray-100 cursor-not-allowed" : "border-gray-300"
@@ -158,7 +185,9 @@ const Profile = () => {
   const renderBusinessInfo = () => (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
       <div className="flex justify-between items-center mb-6">
-        <h3 className="text-lg font-semibold text-gray-900">Business Information</h3>
+        <h3 className="text-lg font-semibold text-gray-900">
+          Business Information
+        </h3>
         {editMode ? (
           <button
             onClick={handleSave}
@@ -179,31 +208,98 @@ const Profile = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {inputField({ label: "Business Name", value: businessData.businessName, onChange: val => setBusinessData(prev => ({ ...prev, businessName: val })), readOnly: !editMode })}
-        {inputField({ label: "Owner/Manager Name", value: businessData.ownerName, onChange: val => setBusinessData(prev => ({ ...prev, ownerName: val })), readOnly: !editMode })}
-        {inputField({ label: "Email", value: businessData.email, onChange: val => setBusinessData(prev => ({ ...prev, email: val })), readOnly: !editMode })}
-        {inputField({ label: "Phone", value: businessData.phone, onChange: val => setBusinessData(prev => ({ ...prev, phone: val })), readOnly: !editMode })}
-        {inputField({ label: "Business Type", value: businessData.businessType, onChange: val => setBusinessData(prev => ({ ...prev, businessType: val })), readOnly: !editMode })}
-        {inputField({ label: "License Number", value: businessData.licenseNumber, onChange: val => setBusinessData(prev => ({ ...prev, licenseNumber: val })), readOnly: !editMode })}
+        {inputField({
+          label: "Business Name",
+          value: businessData.businessName,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, businessName: val })),
+          readOnly: !editMode,
+        })}
+        {inputField({
+          label: "Owner/Manager Name",
+          value: businessData.ownerName,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, ownerName: val })),
+          readOnly: !editMode,
+        })}
+        {inputField({
+          label: "Email",
+          value: businessData.email,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, email: val })),
+          readOnly: !editMode,
+        })}
+        {inputField({
+          label: "Phone",
+          value: businessData.phone,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, phone: val })),
+          readOnly: !editMode,
+        })}
+        {inputField({
+          label: "Business Type",
+          value: businessData.businessType,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, businessType: val })),
+          readOnly: !editMode,
+        })}
+        {inputField({
+          label: "License Number",
+          value: businessData.licenseNumber,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, licenseNumber: val })),
+          readOnly: !editMode,
+        })}
         {yearsField()}
       </div>
 
       <div className="mt-6">
-        {inputField({ label: "Street Address", value: businessData.address, onChange: val => setBusinessData(prev => ({ ...prev, address: val })), readOnly: !editMode })}
+        {inputField({
+          label: "Street Address",
+          value: businessData.address,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, address: val })),
+          readOnly: !editMode,
+        })}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-        {inputField({ label: "City", value: businessData.city, onChange: val => setBusinessData(prev => ({ ...prev, city: val })), readOnly: !editMode })}
-        {inputField({ label: "State", value: businessData.state, onChange: val => setBusinessData(prev => ({ ...prev, state: val })), readOnly: !editMode })}
-        {inputField({ label: "ZIP Code", value: businessData.zipCode, onChange: val => setBusinessData(prev => ({ ...prev, zipCode: val })), readOnly: !editMode })}
+        {inputField({
+          label: "City",
+          value: businessData.city,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, city: val })),
+          readOnly: !editMode,
+        })}
+        {inputField({
+          label: "State",
+          value: businessData.state,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, state: val })),
+          readOnly: !editMode,
+        })}
+        {inputField({
+          label: "ZIP Code",
+          value: businessData.zipCode,
+          onChange: (val) =>
+            setBusinessData((prev) => ({ ...prev, zipCode: val })),
+          readOnly: !editMode,
+        })}
       </div>
 
       <div className="mt-6">
-        <label className="block text-sm font-medium text-gray-700 mb-2">Business Description</label>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Business Description
+        </label>
         <textarea
           value={businessData.description || ""}
           readOnly={!editMode}
-          onChange={e => setBusinessData(prev => ({ ...prev, description: e.target.value }))}
+          onChange={(e) =>
+            setBusinessData((prev) => ({
+              ...prev,
+              description: e.target.value,
+            }))
+          }
           rows="4"
           className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
             !editMode ? "bg-gray-100 cursor-not-allowed" : "border-gray-300"
@@ -226,7 +322,7 @@ const Profile = () => {
           </span>
         )}
       </div>
-  
+
       {businessData.planDetails ? (
         <div>
           {/* Plan name & price */}
@@ -238,11 +334,11 @@ const Profile = () => {
               Rs.{businessData.planDetails.price}
             </p>
           </div>
-  
+
           <p className="text-sm text-gray-500 mt-1">
             Plan ID: {businessData.planDetails.id}
           </p>
-  
+
           {/* Features */}
           <div className="mt-5">
             <h4 className="text-sm font-semibold text-gray-700 mb-3">
@@ -266,10 +362,12 @@ const Profile = () => {
       )}
     </div>
   );
-  
+
   const renderPhotos = () => (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Business Photos</h3>
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        Business Photos
+      </h3>
 
       {/* hidden input for file upload */}
       <input
@@ -293,8 +391,8 @@ const Profile = () => {
                 />
                 {/* // delete button */}
                 <button
-                 onClick={handleDelete}
-                 className="absolute top-2 right-2 bg-red-500 text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition"
+                  onClick={() => handleDelete(photo.filePath)}
+                  className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full shadow-md hover:bg-red-600 transition-all duration-300 transform hover:scale-110 opacity-0 group-hover:opacity-100"
                 >
                   X
                 </button>
@@ -323,21 +421,28 @@ const Profile = () => {
     </div>
   );
 
-  
   const renderTabContent = () => {
     switch (activeTab) {
-      case "business": return renderBusinessInfo();
-      case "plans": return renderPlanDetails();
-      case "photos": return renderPhotos();
-      default: return null;
+      case "business":
+        return renderBusinessInfo();
+      case "plans":
+        return renderPlanDetails();
+      case "photos":
+        return renderPhotos();
+      default:
+        return null;
     }
   };
 
   return (
     <div className="p-6">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Business Profile</h1>
-        <p className="text-gray-600">Manage your service center information and settings</p>
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          Business Profile
+        </h1>
+        <p className="text-gray-600">
+          Manage your service center information and settings
+        </p>
       </div>
 
       {/* popup message */}
@@ -351,14 +456,16 @@ const Profile = () => {
 
       <div className="mb-6">
         <nav className="flex space-x-8 border-b border-gray-200">
-          {tabs.map(tab => {
+          {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center space-x-2 py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
-                  activeTab === tab.id ? "border-blue-500 text-blue-600" : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
+                  activeTab === tab.id
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                 }`}
               >
                 <Icon className="w-4 h-4" />

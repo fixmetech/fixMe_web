@@ -28,7 +28,7 @@ const ServiceModal = ({ service, onClose, onSave }) => {
 
       if (result.success) {
         showSuccess(`Service ${service ? "updated" : "created"} successfully`);
-        if (onSave) await onSave(); // refresh service list
+        if (onSave) await onSave(); 
         onClose();
       } else {
         showError(result.error || "Failed to save service");
