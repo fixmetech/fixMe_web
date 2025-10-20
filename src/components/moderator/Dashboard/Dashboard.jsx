@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   UserCheck, 
   AlertTriangle, 
@@ -7,120 +7,122 @@ import {
   Users,
   FileText,
   TrendingUp,
-  Calendar
+  Calendar,
+  Loader2
 } from 'lucide-react';
 import StatsCard from './StatsCard';
 import DashboardCard from './DashboardCard';
+import moderatorApi from '../../../services/moderatorApi';
 
 const Dashboard = () => {
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const response = await moderatorApi.getDashboardStats();
+      if (response.success) {
+        setDashboardData(response.data);
+      } else {
+        setError(response.error || 'Failed to fetch dashboard data');
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to fetch dashboard data');
+      console.error('Error fetching dashboard data:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+        <span className="ml-2 text-gray-600">Loading dashboard...</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+        <div className="flex items-center">
+          <AlertTriangle className="h-5 w-5 text-red-600 mr-2" />
+          <span className="text-red-800">Error loading dashboard: {error}</span>
+        </div>
+        <button 
+          onClick={fetchDashboardData}
+          className="mt-2 text-red-600 hover:text-red-700 underline"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  if (!dashboardData) {
+    return (
+      <div className="text-center py-8">
+        <p className="text-gray-500">No dashboard data available</p>
+      </div>
+    );
+  }
+
   const stats = [
     {
       title: "Pending Registrations",
-      value: "12",
+      value: dashboardData.stats.pendingRegistrations.toString(),
       icon: UserCheck,
       color: 'bg-orange-500',
-      change: '+3',
+      change: '+' + Math.max(0, dashboardData.pendingRegistrations?.length || 0),
       changeType: 'increase',
-      urgent: true
+      urgent: dashboardData.stats.pendingRegistrations > 10
     },
     {
       title: 'Active Complaints',
-      value: '8',
+      value: dashboardData.stats.activeComplaints.toString(),
       icon: AlertTriangle,
       color: 'bg-red-500',
-      change: '+2',
+      change: '+' + Math.max(0, dashboardData.recentComplaints?.length || 0),
       changeType: 'increase',
-      urgent: true
+      urgent: dashboardData.stats.activeComplaints > 5
     },
     {
       title: 'On Probation',
-      value: '15',
+      value: dashboardData.stats.techniciansonProbation.toString(),
       icon: Clock,
       color: 'bg-yellow-500',
-      change: '-1',
-      changeType: 'decrease'
+      change: dashboardData.stats.techniciansonProbation > 0 ? '+' + dashboardData.stats.techniciansonProbation : '0',
+      changeType: dashboardData.stats.techniciansonProbation > 0 ? 'increase' : 'neutral'
     },
     {
       title: 'Verified Technicians',
-      value: '247',
+      value: dashboardData.stats.approvedTechnicians.toString(),
       icon: CheckCircle,
       color: 'bg-green-500',
-      change: '+18',
+      change: '+' + Math.max(0, dashboardData.stats.approvedTechnicians),
       changeType: 'increase'
     }
   ];
 
-  const pendingRegistrations = [
-    {
-      id: 1,
-      name: 'Kasun Silva',
-      profession: 'Electrician',
-      submittedAt: '2 hours ago',
-      type: 'Professional',
-      documents: ['NIC', 'Certificate', 'Photo'],
-      priority: 'high'
-    },
-    {
-      id: 2,
-      name: 'Nimal Perera',
-      profession: 'Plumber',
-      submittedAt: '4 hours ago',
-      type: 'Experience',
-      documents: ['NIC', 'Work Photos', 'References'],
-      priority: 'medium'
-    },
-    {
-      id: 3,
-      name: 'Shamin Fernando',
-      profession: 'Mechanic',
-      submittedAt: '6 hours ago',
-      type: 'Professional',
-      documents: ['NIC', 'License', 'Photo'],
-      priority: 'high'
-    }
-  ];
-
-  const recentComplaints = [
-    {
-      id: 1,
-      customer: 'Thimira Jayasinghe',
-      technician: 'Tharaka Dilan',
-      issue: 'Poor service quality',
-      severity: 'high',
-      submittedAt: '1 hour ago',
-      status: 'investigating'
-    },
-    {
-      id: 2,
-      customer: 'Nalin De Silva',
-      technician: 'Aruni Perera',
-      issue: 'Late arrival',
-      severity: 'medium',
-      submittedAt: '3 hours ago',
-      status: 'pending'
-    }
-  ];
-
-  const probationTechnicians = [
-    {
-      id: 1,
-      name: 'Kamindu Mendis',
-      profession: 'Electrician',
-      jobsCompleted: 2,
-      jobsRemaining: 1,
-      rating: 4.5,
-      daysLeft: 15
-    },
-    {
-      id: 2,
-      name: 'Anushka Perera',
-      profession: 'Plumber',
-      jobsCompleted: 1,
-      jobsRemaining: 2,
-      rating: 4.8,
-      daysLeft: 22
-    }
-  ];
+  const formatTimeAgo = (date) => {
+    if (!date) return 'Unknown';
+    const now = new Date();
+    const diffInHours = Math.floor((now - new Date(date)) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return 'Just now';
+    if (diffInHours < 24) return `${diffInHours} hour${diffInHours > 1 ? 's' : ''} ago`;
+    
+    const diffInDays = Math.floor(diffInHours / 24);
+    return `${diffInDays} day${diffInDays > 1 ? 's' : ''} ago`;
+  };
 
   const getPriorityColor = (priority) => {
     switch (priority) {
@@ -137,6 +139,24 @@ const Dashboard = () => {
       case 'medium': return 'text-yellow-600 bg-yellow-100';
       case 'low': return 'text-blue-600 bg-blue-100';
       default: return 'text-gray-600 bg-gray-100';
+    }
+  };
+
+  const getBadgeTypeDisplay = (badgeType) => {
+    switch (badgeType) {
+      case 'professional': return 'Professional';
+      case 'experience': return 'Experience';
+      case 'probation': return 'Probation';
+      default: return 'Standard';
+    }
+  };
+
+  const getBadgeTypeColor = (badgeType) => {
+    switch (badgeType) {
+      case 'professional': return 'bg-green-100 text-green-800';
+      case 'experience': return 'bg-purple-100 text-purple-800';
+      case 'probation': return 'bg-yellow-100 text-yellow-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
@@ -165,28 +185,31 @@ const Dashboard = () => {
           actionHref="/moderator/registrations"
         >
           <div className="space-y-3">
-            {pendingRegistrations.length === 0 ? (
+            {!dashboardData.pendingRegistrations || dashboardData.pendingRegistrations.length === 0 ? (
               <p className="text-gray-500 text-center py-4">No pending registrations</p>
             ) : (
-              pendingRegistrations.map(registration => (
+              dashboardData.pendingRegistrations.map(registration => (
                 <div key={registration.id} className={`p-4 border-l-4 rounded-lg ${getPriorityColor(registration.priority)}`}>
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-medium text-gray-900">{registration.name}</h4>
-                    <span className="text-xs text-gray-500">{registration.submittedAt}</span>
+                    <span className="text-xs text-gray-500">{formatTimeAgo(registration.submittedAt)}</span>
                   </div>
                   <p className="text-sm text-gray-600 mb-2">{registration.profession}</p>
                   <div className="flex items-center justify-between">
                     <div className="flex flex-wrap gap-1">
-                      {registration.documents.map((doc, idx) => (
+                      {registration.documents && registration.documents.slice(0, 3).map((doc, idx) => (
                         <span key={idx} className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
                           {doc}
                         </span>
                       ))}
+                      {registration.documents && registration.documents.length > 3 && (
+                        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
+                          +{registration.documents.length - 3} more
+                        </span>
+                      )}
                     </div>
-                    <span className={`text-xs px-2 py-1 rounded-full ${
-                      registration.type === 'Professional' ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-800'
-                    }`}>
-                      {registration.type}
+                    <span className={`text-xs px-2 py-1 rounded-full ${getBadgeTypeColor(registration.badgeType)}`}>
+                      {getBadgeTypeDisplay(registration.badgeType)}
                     </span>
                   </div>
                 </div>
@@ -204,10 +227,10 @@ const Dashboard = () => {
           actionHref="/moderator/complaints"
         >
           <div className="space-y-3">
-            {recentComplaints.length === 0 ? (
+            {!dashboardData.recentComplaints || dashboardData.recentComplaints.length === 0 ? (
               <p className="text-gray-500 text-center py-4">No recent complaints</p>
             ) : (
-              recentComplaints.map(complaint => (
+              dashboardData.recentComplaints.map(complaint => (
                 <div key={complaint.id} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-medium text-gray-900">{complaint.customer}</h4>
@@ -218,12 +241,15 @@ const Dashboard = () => {
                   <p className="text-sm text-gray-600 mb-1">vs {complaint.technician}</p>
                   <p className="text-sm text-gray-800 mb-2">{complaint.issue}</p>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500">{complaint.submittedAt}</span>
-                    <span className={`text-xs px-2 py-1 rounded-full ${
-                      complaint.status === 'investigating' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {complaint.status}
-                    </span>
+                    <span className="text-xs text-gray-500">{formatTimeAgo(complaint.submittedAt)}</span>
+                    <div className="flex items-center space-x-2">
+                      <span className="text-xs text-red-600">⭐ {complaint.rating}/5</span>
+                      <span className={`text-xs px-2 py-1 rounded-full ${
+                        complaint.status === 'investigating' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'
+                      }`}>
+                        {complaint.status}
+                      </span>
+                    </div>
                   </div>
                 </div>
               ))
@@ -244,31 +270,35 @@ const Dashboard = () => {
             actionHref="/moderator/technicians"
           >
             <div className="space-y-4">
-              {probationTechnicians.map(tech => (
-                <div key={tech.id} className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h4 className="font-medium text-gray-900">{tech.name}</h4>
-                      <p className="text-sm text-gray-600">{tech.profession}</p>
+              {!dashboardData.probationTechnicians || dashboardData.probationTechnicians.length === 0 ? (
+                <p className="text-gray-500 text-center py-4">No technicians on probation</p>
+              ) : (
+                dashboardData.probationTechnicians.map(tech => (
+                  <div key={tech.id} className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <div className="flex items-center justify-between mb-3">
+                      <div>
+                        <h4 className="font-medium text-gray-900">{tech.name}</h4>
+                        <p className="text-sm text-gray-600">{tech.profession}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium text-gray-900">⭐ {tech.rating > 0 ? tech.rating.toFixed(1) : 'No rating'}</p>
+                        <p className="text-xs text-gray-500">{tech.daysLeft} days left</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-gray-900">⭐ {tech.rating}</p>
-                      <p className="text-xs text-gray-500">{tech.daysLeft} days left</p>
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">
+                        Jobs: {tech.jobsCompleted}/3 completed
+                      </span>
+                      <div className="w-24 bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-yellow-500 h-2 rounded-full" 
+                          style={{ width: `${(tech.jobsCompleted / 3) * 100}%` }}
+                        ></div>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-600">
-                      Jobs: {tech.jobsCompleted}/3 completed
-                    </span>
-                    <div className="w-24 bg-gray-200 rounded-full h-2">
-                      <div 
-                        className="bg-yellow-500 h-2 rounded-full" 
-                        style={{ width: `${(tech.jobsCompleted / 3) * 100}%` }}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </DashboardCard>
         </div>
@@ -285,7 +315,7 @@ const Dashboard = () => {
                 <UserCheck className="h-5 w-5 text-purple-600" />
                 <div>
                   <p className="font-medium text-purple-900">Review Registrations</p>
-                  <p className="text-sm text-purple-700">12 pending</p>
+                  <p className="text-sm text-purple-700">{dashboardData.stats.pendingRegistrations} pending</p>
                 </div>
               </div>
             </button>
@@ -295,7 +325,7 @@ const Dashboard = () => {
                 <AlertTriangle className="h-5 w-5 text-red-600" />
                 <div>
                   <p className="font-medium text-red-900">Handle Complaints</p>
-                  <p className="text-sm text-red-700">8 active</p>
+                  <p className="text-sm text-red-700">{dashboardData.stats.activeComplaints} active</p>
                 </div>
               </div>
             </button>
@@ -315,7 +345,7 @@ const Dashboard = () => {
                 <Calendar className="h-5 w-5 text-blue-600" />
                 <div>
                   <p className="font-medium text-blue-900">Schedule Review</p>
-                  <p className="text-sm text-blue-700">Probation assessments</p>
+                  <p className="text-sm text-blue-700">{dashboardData.stats.techniciansonProbation} on probation</p>
                 </div>
               </div>
             </button>
