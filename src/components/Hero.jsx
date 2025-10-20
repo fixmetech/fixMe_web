@@ -1,59 +1,63 @@
-import React from 'react';
-import { Home, Car, ArrowRightCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import './Hero.css';
+import { FaTools, FaUserTie, FaClipboardList, FaHeadset, FaCreditCard, FaChartLine } from 'react-icons/fa';
+import technicianImg from '../images/technician.jpg';
+import Users from './UserBox';
+import Services from './Services';
 
 const Hero = () => {
+  const [showUsers, setShowUsers] = useState(false); // State to toggle UserBox
+
+  const handleGetStarted = () => {
+    setShowUsers(true);
+    // Optional: Scroll to UserBox
+    setTimeout(() => {
+      const el = document.getElementById('user-box-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
   return (
-    <section className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 text-white py-20 px-6">
-      <div className="max-w-6xl mx-auto text-center mb-12">
-        <h1 className="text-4xl md:text-5xl font-bold mb-4">
-          Welcome to <span className="text-yellow-400">FixMe</span>!
-        </h1>
-        <p className="text-lg md:text-xl text-blue-100">
-          Your Trusted Partner for Home and Vehicle Repair Services
-        </p>
-      </div>
+    <div>
+      <div className="hero-container">
+        {/* Background slideshow & overlay */}
+        <div className="hero-bg"></div>
+        <div className="hero-overlay"></div>
 
-      <div className="grid md:grid-cols-2 gap-10 max-w-6xl mx-auto">
-        {/* Home Service Center */}
-        <div className="bg-white text-gray-800 rounded-2xl shadow-lg p-8 hover:shadow-2xl transition-all">
-          <div className="flex items-center space-x-4 mb-4">
-            <div className="bg-blue-100 p-3 rounded-full">
-              <Home className="h-6 w-6 text-blue-600" />
+        <div className="hero-inner">
+          {/* Circle with icons */}
+          <div className="circle-container">
+            <img src={technicianImg} alt="Center" className="center-circle" />
+            <div className="orbit-container">
+              <div className="orbit orbit1"><FaTools /></div>
+              <div className="orbit orbit2"><FaUserTie /></div>
+              <div className="orbit orbit3"><FaClipboardList /></div>
+              <div className="orbit orbit4"><FaHeadset /></div>
+              <div className="orbit orbit5"><FaCreditCard /></div>     
+              <div className="orbit orbit6"><FaChartLine /></div>  
             </div>
-            <h3 className="text-2xl font-semibold">Home Service Center</h3>
           </div>
-          <p className="text-gray-600 mb-6">
-            Register your home service business and reach thousands of customers looking for electricians, plumbers, and other household repair experts.
-          </p>
-          <Link
-            to="/signup"
-            className="inline-flex items-center px-5 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition"
-          >
-            Register Now <ArrowRightCircle className="ml-2 h-5 w-5" />
-          </Link>
-        </div>
 
-        {/* Vehicle Service Center */}
-        <div className="bg-white text-gray-800 rounded-2xl shadow-lg p-8 hover:shadow-2xl transition-all">
-          <div className="flex items-center space-x-4 mb-4">
-            <div className="bg-yellow-100 p-3 rounded-full">
-              <Car className="h-6 w-6 text-yellow-600" />
-            </div>
-            <h3 className="text-2xl font-semibold">Vehicle Service Center</h3>
+          {/* Text content */}
+          <div className="hero-content">
+            <h1>Join With Us</h1>
+            <p>Connecting technicians and customers with a seamless, centralized platform.</p>
+            <button onClick={handleGetStarted} className="hero-button">
+              Get Started →
+            </button>
           </div>
-          <p className="text-gray-600 mb-6">
-            Own a garage or vehicle repair center? Sign up to list your services, from oil changes to diagnostics, and grow your local presence.
-          </p>
-          <Link
-            to="/signup"
-            className="inline-flex items-center px-5 py-2 bg-yellow-500 text-white font-medium rounded-lg hover:bg-yellow-600 transition"
-          >
-            Register Now <ArrowRightCircle className="ml-2 h-5 w-5" />
-          </Link>
         </div>
       </div>
-    </section>
+
+      {/* Conditionally show UserBox */}
+      {showUsers && (
+        <div id="user-box-section">
+          <Users />
+        </div>
+      )}
+
+      <Services />
+    </div>
   );
 };
 

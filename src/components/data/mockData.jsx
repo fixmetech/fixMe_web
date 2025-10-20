@@ -3,8 +3,8 @@ import React from 'react';
 // Mock user object
 export const mockUser = {
   id: '1',
-  name: 'John Smith',
-  email: 'john@autorepair.com',
+  name: 'Saman Kumara',
+  email: 'saman@autorepair.com',
   role: 'admin',
   avatar:
     'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=150&h=150&dpr=1',
@@ -14,7 +14,7 @@ export const mockUser = {
 export const mockServiceCenter = {
   id: '1',
   businessName: 'Elite Auto Repair Center',
-  ownerName: 'John Smith',
+  ownerName: 'Saman Kumara',
   email: 'info@eliteautorepair.com',
   phone: '(555) 123-4567',
   address: '123 Main Street',
@@ -82,7 +82,7 @@ export const mockServices = [
     category: 'Automotive',
     tags: ['diagnostic', 'engine', 'computer'],
     images: [
-      'https://images.pexels.com/photos/3806248/pexels-photo-3806248.jpeg?auto=compress&cs=tinysrgb&w=400',
+      'https://images.pexels.com/photos/8985606/pexels-photo-8985606.jpeg?auto=compress&cs=tinysrgb&w=400',
     ],
     isActive: true,
     requiredResources: ['Diagnostic Equipment', 'Technician'],
@@ -100,8 +100,8 @@ export const mockAppointments = [
   {
     id: '1',
     customerId: 'cust1',
-    customerName: 'Alice Johnson',
-    customerEmail: 'alice@email.com',
+    customerName: 'ajantha Perera',
+    customerEmail: 'ajantha@email.com',
     customerPhone: '(555) 234-5678',
     serviceId: '1',
     serviceName: 'Oil Change & Filter',
@@ -116,8 +116,8 @@ export const mockAppointments = [
   {
     id: '2',
     customerId: 'cust2',
-    customerName: 'Bob Wilson',
-    customerEmail: 'bob@email.com',
+    customerName: 'Mario Gomez',
+    customerEmail: 'Mario@email.com',
     customerPhone: '(555) 345-6789',
     serviceId: '2',
     serviceName: 'Brake Inspection & Service',
@@ -132,8 +132,8 @@ export const mockAppointments = [
   {
     id: '3',
     customerId: 'cust3',
-    customerName: 'Carol Davis',
-    customerEmail: 'carol@email.com',
+    customerName: 'Lakshan Fernando',
+    customerEmail: 'Lakshan@email.com',
     customerPhone: '(555) 456-7890',
     serviceId: '3',
     serviceName: 'Engine Diagnostic',
