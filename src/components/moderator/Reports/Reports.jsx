@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Download, 
   Calendar, 
@@ -9,13 +9,30 @@ import {
   TrendingUp,
   Filter,
   Award,
-  Clock
+  Clock,
+  RefreshCw,
+  CheckCircle,
+  Loader
 } from 'lucide-react';
+import moderatorApi from '../../../services/moderatorApi';
 
 const Reports = () => {
-  const [selectedReport, setSelectedReport] = useState('technician-performance');
+  const [selectedReport, setSelectedReport] = useState('registration-analytics');
   const [dateRange, setDateRange] = useState('30d');
   const [exportFormat, setExportFormat] = useState('pdf');
+  
+  // State for real data
+  const [reportData, setReportData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [generating, setGenerating] = useState(false);
+  const [recentReports, setRecentReports] = useState([]);
+  const [quickStats, setQuickStats] = useState({
+    totalTechnicians: 0,
+    approvalRate: 0,
+    complaintsResolved: 0,
+    avgQualityScore: 0
+  });
 
   const reportTypes = [
     {
@@ -55,56 +72,123 @@ const Reports = () => {
     }
   ];
 
-  const recentReports = [
-    {
-      id: 1,
-      name: 'Technician Performance - January 2024',
-      type: 'Performance',
-      generatedDate: '2024-01-15',
-      size: '3.2 MB',
-      format: 'PDF',
-      status: 'Ready'
-    },
-    {
-      id: 2,
-      name: 'Registration Analytics - Q4 2023',
-      type: 'Analytics',
-      generatedDate: '2024-01-10',
-      size: '1.8 MB',
-      format: 'Excel',
-      status: 'Ready'
-    },
-    {
-      id: 3,
-      name: 'Complaint Summary - December 2023',
-      type: 'Complaints',
-      generatedDate: '2024-01-08',
-      size: '2.1 MB',
-      format: 'PDF',
-      status: 'Ready'
-    },
-    {
-      id: 4,
-      name: 'Quality Metrics - Monthly Review',
-      type: 'Quality',
-      generatedDate: '2024-01-05',
-      size: '1.5 MB',
-      format: 'CSV',
-      status: 'Processing'
-    }
-  ];
+  // Load report data when component mounts or parameters change
+  useEffect(() => {
+    loadReportData();
+  }, [selectedReport, dateRange]);
 
-  const generateReport = () => {
-    console.log('Generating report:', {
-      type: selectedReport,
-      dateRange,
-      format: exportFormat
-    });
-    alert('Report generation started. You will be notified when it\'s ready.');
+  // Load initial quick stats
+  useEffect(() => {
+    loadQuickStats();
+  }, []);
+
+  const loadReportData = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const params = { dateRange };
+      const result = await moderatorApi.getReportData(selectedReport, params);
+      
+      if (result.success) {
+        setReportData(result.data);
+      } else {
+        setError(result.error);
+      }
+    } catch (err) {
+      setError('Failed to load report data');
+      console.error('Report loading error:', err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const downloadReport = (reportId) => {
-    console.log('Downloading report:', reportId);
+  const loadQuickStats = async () => {
+    try {
+      // Load multiple reports to get quick stats
+      const [registrationResult, complaintResult] = await Promise.all([
+        moderatorApi.getRegistrationAnalytics({ dateRange: '30d' }),
+        moderatorApi.getComplaintSummary({ dateRange: '30d' })
+      ]);
+
+      if (registrationResult.success && complaintResult.success) {
+        setQuickStats({
+          totalTechnicians: registrationResult.data.summary?.totalRegistrations || 0,
+          approvalRate: registrationResult.data.summary?.approvalRate || 0,
+          complaintsResolved: complaintResult.data.summary?.resolvedComplaints || 0,
+          avgQualityScore: 4.6 // This could come from another API
+        });
+      }
+    } catch (err) {
+      console.error('Quick stats loading error:', err);
+    }
+  };
+
+  const generateReport = async () => {
+    setGenerating(true);
+    
+    try {
+      const reportData = {
+        reportType: selectedReport,
+        format: exportFormat,
+        dateRange
+      };
+      
+      const result = await moderatorApi.exportReport(reportData);
+      
+      if (result.success) {
+        // Add to recent reports
+        const newReport = {
+          id: result.data.reportId,
+          name: result.data.fileName,
+          type: getReportTypeName(selectedReport),
+          generatedDate: new Date(result.data.generatedAt).toLocaleDateString(),
+          size: result.data.size,
+          format: exportFormat.toUpperCase(),
+          status: 'Ready',
+          downloadUrl: result.data.downloadUrl,
+          fileName: result.data.fileName
+        };
+        
+        setRecentReports(prev => [newReport, ...prev.slice(0, 9)]); // Keep last 10
+        
+        // Show success message
+        alert(`Report generated successfully! Check the Recent Reports section to download.`);
+      } else {
+        alert(`Failed to generate report: ${result.error}`);
+      }
+    } catch (err) {
+      console.error('Report generation error:', err);
+      alert('Failed to generate report. Please try again.');
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  const downloadReport = async (report) => {
+    try {
+      if (report.downloadUrl) {
+        // Direct download using the backend API
+        const downloadUrl = moderatorApi.getReportDownloadUrl(report.id);
+        window.open(downloadUrl, '_blank');
+      } else {
+        // Fallback: use the file URL
+        const fileUrl = moderatorApi.getReportFileUrl(report.fileName);
+        window.open(fileUrl, '_blank');
+      }
+    } catch (err) {
+      console.error('Download error:', err);
+      alert('Failed to download report. Please try again.');
+    }
+  };
+
+  const getReportTypeName = (reportType) => {
+    const names = {
+      'registration-analytics': 'Registration Analytics',
+      'complaint-summary': 'Complaint Summary',
+      'probation-tracking': 'Probation Tracking'
+    };
+    return names[reportType] || reportType;
   };
 
   const getStatusColor = (status) => {
@@ -124,7 +208,43 @@ const Reports = () => {
           <h1 className="text-2xl font-bold text-gray-900">Moderator Reports</h1>
           <p className="text-gray-600 mt-1">Generate and download moderation reports</p>
         </div>
+        <div className="mt-4 md:mt-0">
+          <button
+            onClick={loadReportData}
+            disabled={loading}
+            className="bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 text-white px-4 py-2 rounded-lg flex items-center"
+          >
+            {loading ? (
+              <Loader className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <RefreshCw className="h-4 w-4 mr-2" />
+            )}
+            Refresh
+          </button>
+        </div>
       </div>
+
+      {/* Error Display */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <div className="flex">
+            <AlertTriangle className="h-5 w-5 text-red-400" />
+            <div className="ml-3">
+              <h3 className="text-sm font-medium text-red-800">Error Loading Data</h3>
+              <p className="mt-1 text-sm text-red-700">{error}</p>
+              <button
+                onClick={() => {
+                  setError(null);
+                  loadReportData();
+                }}
+                className="mt-3 text-sm bg-red-100 hover:bg-red-200 text-red-800 px-3 py-1 rounded"
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Report Generation */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -207,10 +327,15 @@ const Reports = () => {
               <div className="pt-4">
                 <button
                   onClick={generateReport}
-                  className="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg flex items-center justify-center"
+                  disabled={generating}
+                  className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-purple-400 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg flex items-center justify-center"
                 >
-                  <FileText className="h-4 w-4 mr-2" />
-                  Generate Report
+                  {generating ? (
+                    <Loader className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <FileText className="h-4 w-4 mr-2" />
+                  )}
+                  {generating ? 'Generating...' : 'Generate Report'}
                 </button>
               </div>
             </div>
@@ -227,7 +352,7 @@ const Reports = () => {
             </div>
             <div>
               <p className="text-sm font-medium text-gray-600">Total Technicians</p>
-              <p className="text-2xl font-bold text-gray-900">247</p>
+              <p className="text-2xl font-bold text-gray-900">{quickStats.totalTechnicians}</p>
               <p className="text-sm text-green-600">+18 this month</p>
             </div>
           </div>
@@ -240,7 +365,7 @@ const Reports = () => {
             </div>
             <div>
               <p className="text-sm font-medium text-gray-600">Approval Rate</p>
-              <p className="text-2xl font-bold text-gray-900">87%</p>
+              <p className="text-2xl font-bold text-gray-900">{quickStats.approvalRate}%</p>
               <p className="text-sm text-green-600">+3% this month</p>
             </div>
           </div>
@@ -253,7 +378,7 @@ const Reports = () => {
             </div>
             <div>
               <p className="text-sm font-medium text-gray-600">Complaints Resolved</p>
-              <p className="text-2xl font-bold text-gray-900">156</p>
+              <p className="text-2xl font-bold text-gray-900">{quickStats.complaintsResolved}</p>
               <p className="text-sm text-green-600">94% resolution rate</p>
             </div>
           </div>
@@ -266,7 +391,7 @@ const Reports = () => {
             </div>
             <div>
               <p className="text-sm font-medium text-gray-600">Avg Quality Score</p>
-              <p className="text-2xl font-bold text-gray-900">4.6</p>
+              <p className="text-2xl font-bold text-gray-900">{quickStats.avgQualityScore}</p>
               <p className="text-sm text-green-600">+0.2 this month</p>
             </div>
           </div>
@@ -339,7 +464,7 @@ const Reports = () => {
                   <td className="px-6 py-4">
                     {report.status === 'Ready' ? (
                       <button
-                        onClick={() => downloadReport(report.id)}
+                        onClick={() => downloadReport(report)}
                         className="text-purple-600 hover:text-purple-700 flex items-center"
                       >
                         <Download className="h-4 w-4 mr-1" />
@@ -353,6 +478,14 @@ const Reports = () => {
               ))}
             </tbody>
           </table>
+
+          {recentReports.length === 0 && (
+            <div className="text-center py-8">
+              <FileText className="mx-auto h-12 w-12 text-gray-400" />
+              <h3 className="mt-2 text-sm font-medium text-gray-900">No reports generated yet</h3>
+              <p className="mt-1 text-sm text-gray-500">Generate your first report using the form above.</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

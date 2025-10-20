@@ -193,6 +193,110 @@ class ModeratorApiService {
   async getInterviewHistory(registrationId) {
     return this.request(`/interviews/registration/${registrationId}`);
   }
+
+  // ==================== REPORTS API ====================
+  
+  // Get registration analytics report
+  async getRegistrationAnalytics(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    const endpoint = `http://localhost:3000/api/reports/registration-analytics${queryString ? `?${queryString}` : ''}`;
+    return this.directRequest(endpoint, { method: 'GET' });
+  }
+
+  // Get complaint summary report
+  async getComplaintSummary(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    const endpoint = `http://localhost:3000/api/reports/complaint-summary${queryString ? `?${queryString}` : ''}`;
+    return this.directRequest(endpoint, { method: 'GET' });
+  }
+
+  // Get probation tracking report
+  async getProbationTracking(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    const endpoint = `http://localhost:3000/api/reports/probation-tracking${queryString ? `?${queryString}` : ''}`;
+    return this.directRequest(endpoint, { method: 'GET' });
+  }
+
+  // Export report (generate downloadable file)
+  async exportReport(reportData) {
+    return this.directRequest('http://localhost:3000/api/reports/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(reportData),
+    });
+  }
+
+  // Get report status
+  async getReportStatus(reportId) {
+    return this.directRequest(`http://localhost:3000/api/reports/status/${reportId}`, { method: 'GET' });
+  }
+
+  // Download report
+  async downloadReport(reportId) {
+    return this.directRequest(`http://localhost:3000/api/reports/download/${reportId}`, { method: 'GET' });
+  }
+
+  // Direct request method for reports API (bypasses moderator base URL)
+  async directRequest(url, options = {}) {
+    try {
+      const response = await fetch(url, options);
+      
+      // Check if response is JSON
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error('Response is not JSON');
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          success: false,
+          error: data.message || data.error || `HTTP ${response.status}`,
+          status: response.status,
+        };
+      }
+
+      return {
+        success: true,
+        data: data.data || data,
+        message: data.message,
+      };
+    } catch (error) {
+      console.error('Direct API request failed:', error);
+      return {
+        success: false,
+        error: error.message || 'Network error occurred',
+      };
+    }
+  }
+
+  // Helper function to get download URL
+  getReportDownloadUrl(reportId) {
+    return `http://localhost:3000/api/reports/download/${reportId}`;
+  }
+
+  // Helper function to get direct file URL (for static files)
+  getReportFileUrl(fileName) {
+    return `http://localhost:3000/generated_reports/${fileName}`;
+  }
+
+  // Get report data for specific type
+  async getReportData(reportType, params = {}) {
+    switch (reportType) {
+      case 'registration-analytics':
+        return this.getRegistrationAnalytics(params);
+      case 'complaint-summary':
+        return this.getComplaintSummary(params);
+      case 'probation-tracking':
+        return this.getProbationTracking(params);
+      default:
+        return {
+          success: false,
+          error: 'Invalid report type'
+        };
+    }
+  }
 }
 
 // Create and export a singleton instance
@@ -219,4 +323,14 @@ export const {
   getNotifications,
   markNotificationRead,
   sendNotification,
+  // Reports API methods
+  getRegistrationAnalytics,
+  getComplaintSummary,
+  getProbationTracking,
+  exportReport,
+  getReportStatus,
+  downloadReport,
+  getReportDownloadUrl,
+  getReportFileUrl,
+  getReportData
 } = moderatorApi;
